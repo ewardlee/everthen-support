@@ -5,6 +5,7 @@ const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
+const demoAnnualLink = document.querySelector("[data-demo-year-story]");
 const storefrontReviewLink = document.querySelector("[data-storefront-review]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
 const regionalStorefronts = new Map([
@@ -53,17 +54,19 @@ if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.h
 
 const demoStore = document.querySelector("[data-demo-store]");
 if (demoStore) {
-  const annualLink = document.querySelector("[data-demo-year-story]");
   const fromHome = campaignSource === "home";
+  const fromDemoShare = campaignSource === "demo-share";
   let market = campaignQuery.get("market");
   let language = campaignQuery.get("lang");
-  if (fromHome) {
+  if (fromHome || fromDemoShare) {
     const browserLocale = new Intl.Locale(navigator.language || "en");
     const browserMarket = browserLocale.region?.toLowerCase();
-    market = Object.hasOwn(marketNames, browserMarket) ? browserMarket : "us";
-    if (market === "ca") language = browserLocale.language === "fr" ? "fr-CA" : "en-CA";
+    if (fromHome || !Object.hasOwn(marketNames, market) || market === "ca-fr") {
+      market = Object.hasOwn(marketNames, browserMarket) ? browserMarket : "us";
+      if (market === "ca") language = browserLocale.language === "fr" ? "fr-CA" : "en-CA";
+    }
   }
-  const returnURL = new URL(annualLink.href);
+  const returnURL = new URL(demoAnnualLink.href);
   if (Object.hasOwn(marketNames, market) && market !== "ca-fr") {
     const url = new URL(demoStore.href);
     url.pathname = `/${market}/app/id6846756552`;
@@ -85,10 +88,15 @@ if (demoStore) {
       url.searchParams.delete("mt");
       url.searchParams.set("ct", "et_home_demo_web");
     }
+    if (fromDemoShare) {
+      url.searchParams.delete("mt");
+      url.searchParams.set("ct", `et_demo_share_${market}`);
+    }
     demoStore.href = url.href;
   }
   if (directoryCode || campaignSource === "share") returnURL.searchParams.set("source", campaignSource);
-  annualLink.href = returnURL.href;
+  if (fromDemoShare) returnURL.searchParams.set("source", "share");
+  demoAnnualLink.href = returnURL.href;
 }
 let getShareSection = () => null;
 
@@ -219,7 +227,14 @@ if (sharePanel) {
     const shareURL = new URL(canonical.href);
     const section = getShareSection();
     if (section) shareURL.hash = section.id;
-    shareURL.searchParams.set("source", "share");
+    shareURL.searchParams.set("source", demoAnnualLink ? "demo-share" : "share");
+    if (demoAnnualLink) {
+      const demoMarket = new URL(demoAnnualLink.href).searchParams;
+      for (const name of ["market", "lang"]) {
+        const value = demoMarket.get(name);
+        if (value) shareURL.searchParams.set(name, value);
+      }
+    }
     const region = regionalStorefronts.get(campaignStorefront?.value);
     if (region) {
       shareURL.searchParams.set("market", region.country);
