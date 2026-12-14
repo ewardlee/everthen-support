@@ -2,13 +2,25 @@ const campaignStorefront = document.querySelector("[data-storefront]");
 const primaryStoreLink = document.querySelector(".intro .store-badge");
 const campaignSource = new URLSearchParams(location.search).get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
+const fromGetIndieApps = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
+  && campaignSource === "get-indie-apps";
 let getShareSection = () => null;
 
-if (localizedStoreLink && campaignSource === "share") {
-  const url = new URL(localizedStoreLink.href);
-  const campaign = url.searchParams.get("ct");
-  if (campaign?.includes("_locale_")) {
-    url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
+if (fromGetIndieApps || campaignSource === "share") {
+  for (const link of document.querySelectorAll("main nav a[lang], main section[lang][id] > h2 > a")) {
+    const url = new URL(link.href);
+    url.searchParams.set("source", campaignSource);
+    link.href = url.href;
+  }
+
+  if (localizedStoreLink) {
+    const url = new URL(localizedStoreLink.href);
+    const campaign = url.searchParams.get("ct");
+    if (fromGetIndieApps) {
+      url.searchParams.set("ct", "et_2026_getindieapps_" + url.pathname.split("/")[1]);
+    } else if (campaign?.includes("_locale_")) {
+      url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
+    }
     localizedStoreLink.href = url.href;
   }
 }
@@ -29,8 +41,6 @@ if (campaignStorefront && primaryStoreLink) {
   };
   const marketLinks = new Map();
   const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
-  const fromGetIndieApps = location.pathname.endsWith("/my-2026-story/")
-    && campaignSource === "get-indie-apps";
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
