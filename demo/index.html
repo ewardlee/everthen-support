@@ -41,13 +41,19 @@
     figure { margin: 0; }
     video { display: block; width: min(100%, 260px, 27vh); height: auto; aspect-ratio: 886 / 1920; }
     figcaption { margin-top: 12px; }
-    .store-badge { display: inline-block; vertical-align: middle; }
+    .demo-actions { margin: 0 0 18px; }
+    .demo-actions p { margin: 0 0 8px; }
+    .store-badge { display: inline-flex; align-items: center; min-height: 44px; }
     .store-badge img { display: block; }
   </style>
 </head>
 <body>
 <main>
   <h1>Watch a photo book and a short film in EverThen</h1>
+  <div class="demo-actions">
+    <p id="demo-offer">On iPhone, try your first story with up to five photos and preview it free. A one-time Lifetime Pro purchase unlocks export and sharing.</p>
+    <a class="store-badge" href="https://apps.apple.com/us/app/id6846756552?pt=129113461&amp;ct=et_video_demo_web" data-demo-store data-annual-page="3d60f187-51ee-48ef-a402-8933c3eb2ec2"><img src="../my-2026-story/download-on-the-app-store.svg" width="120" height="40" alt="Download EverThen on the App Store"></a>
+  </div>
   <figure>
     <video controls playsinline preload="none" poster="../my-2026-story/preview-poster.jpg" width="886" height="1920" aria-label="EverThen product demo" aria-describedby="demo-description">
       <source src="../my-2026-story/app-store-preview.mp4" type="video/mp4">
@@ -66,8 +72,6 @@
     </video>
     <figcaption id="demo-description">First, see a family picnic photo book and the choices for designs and music. Around five seconds in, a short film about a beach sunset begins. This demo is silent. Turn on subtitles in the player for a description of what’s on screen.</figcaption>
   </figure>
-  <p id="demo-offer">On iPhone, try your first story with up to five photos and preview it free. A one-time Lifetime Pro purchase unlocks export and sharing.</p>
-  <p><a class="store-badge" href="https://apps.apple.com/us/app/id6846756552?pt=129113461&amp;ct=et_video_demo_web" data-demo-store data-annual-page="3d60f187-51ee-48ef-a402-8933c3eb2ec2"><img src="../my-2026-story/download-on-the-app-store.svg" width="120" height="40" alt="Download EverThen on the App Store"></a></p>
   <p data-share-panel data-copy-label="Copy demo link" hidden>
     <button type="button">Share the demo</button>
     <span role="status"></span>
