@@ -11,6 +11,8 @@ const regionalStorefronts = new Map([
   ["gb", { country: "gb", language: "en-GB" }],
   ["ca", { country: "ca", language: "en-CA" }],
   ["ca-fr", { country: "ca", language: "fr-CA" }],
+  ["ie", { country: "ie", language: "en-IE" }],
+  ["nz", { country: "nz", language: "en-NZ" }],
 ]);
 const marketNames = {
   us: "United States",
@@ -18,6 +20,8 @@ const marketNames = {
   au: "Australia",
   ca: "Canada (English)",
   "ca-fr": "Canada (français)",
+  ie: "Ireland",
+  nz: "New Zealand",
   tw: "Taiwan",
   sg: "Singapore",
   jp: "Japan",
