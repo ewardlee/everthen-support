@@ -21,7 +21,9 @@
     .intro { display: grid; gap: 24px; align-items: start; }
     .store-badge { display: inline-block; vertical-align: middle; }
     .store-badge img { display: block; }
-    .story-preview { display: block; width: min(100%, 244px); height: auto; margin: 8px auto 0; }
+    .story-preview { width: min(100%, 244px); margin: 8px auto 0; }
+    .story-preview video { display: block; width: 100%; height: auto; aspect-ratio: 886 / 1920; }
+    .story-preview figcaption { margin-top: 8px; font-size: 14px; color: #6e6255; }
     @media (min-width: 640px) {
       .intro { grid-template-columns: minmax(0, 1fr) 244px; }
       .story-preview { margin-top: 16px; }
@@ -44,7 +46,13 @@
         <p><a lang="zh-Hant-TW" href="#zh-Hant-TW">繁體中文</a> · <a lang="zh-Hans-CN" href="#zh-Hans-CN">简体中文</a> · <a lang="ja" href="#ja">日本語</a> · <a lang="ko" href="#ko">한국어</a> · <a lang="vi" href="#vi">Tiếng Việt</a> · <a lang="fr-FR" href="#fr-FR">Français</a> · <a lang="de-DE" href="#de-DE">Deutsch</a> · <a lang="es-ES" href="#es-ES">Español</a> · <a lang="it" href="#it">Italiano</a> · <a lang="pt-BR" href="#pt-BR">Português do Brasil</a></p>
       </nav>
     </div>
-    <img class="story-preview" src="story-preview.jpg" width="1320" height="2868" alt="EverThen previews a photo book about a family picnic and lists its story chapters by date.">
+    <figure class="story-preview">
+      <video controls playsinline preload="none" poster="preview-poster.jpg" width="886" height="1920" aria-label="EverThen product demonstration" aria-describedby="preview-caption">
+        <source src="app-store-preview.mp4" type="video/mp4">
+        <a href="app-store-preview.mp4">Download the product demonstration</a>
+      </video>
+      <figcaption id="preview-caption">EverThen opens a photo book, then plays a memory film made from beach photos. The demonstration has no sound.</figcaption>
+    </figure>
   </div>
   <section lang="zh-Hant-TW" id="zh-Hant-TW">
     <h2>我的 2026 故事</h2>
