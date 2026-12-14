@@ -189,7 +189,7 @@ def track_store_link(body, campaign, expected_market):
     return rendered
 
 
-def render_preview(campaign, locale, demo):
+def render_preview(campaign, locale, label, demo):
     image = STILL_IMAGES.get(campaign)
     if image:
         family_book, sunset = STILL_DESCRIPTIONS[locale]
@@ -198,6 +198,7 @@ def render_preview(campaign, locale, demo):
     return f'''    <figure class="story-preview">
       <video controls playsinline preload="none" poster="../../my-2026-story/preview-poster.jpg" width="886" height="1920" aria-labelledby="preview-caption">
         <source src="../../my-2026-story/app-store-preview.mp4" type="video/mp4">
+        <track kind="subtitles" src="../../my-2026-story/subtitles/{locale.lower()}.vtt" srclang="{locale}" label="{escape(label)}">
         <a href="../../my-2026-story/app-store-preview.mp4">{demo}</a>
       </video>
       <figcaption id="preview-caption">{demo}</figcaption>
@@ -205,7 +206,7 @@ def render_preview(campaign, locale, demo):
 
 
 def render_translation(campaign, anchor, sources, translations):
-    locale, market, _, demo = LOCALES[anchor]
+    locale, market, label, demo = LOCALES[anchor]
     body = translations[campaign][anchor]
     title = re.search(r"<h2>(.*?)</h2>", body)[1]
     lead = unescape(re.search(r"<p>(.*?)</p>", body)[1])
@@ -279,7 +280,7 @@ def render_translation(campaign, anchor, sources, translations):
       </p>
       <nav><p>{' · '.join(nav)}</p></nav>
     </div>
-{render_preview(campaign, locale, demo)}
+{render_preview(campaign, locale, label, demo)}
   </div>
 {feedback}  <footer>
     <p>{' · '.join(neighbors)}</p>
