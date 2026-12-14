@@ -3,14 +3,55 @@ const primaryStoreLink = document.querySelector(".intro .store-badge");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
+const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
 const regionalStorefronts = new Map([
   ["gb", { country: "gb", language: "en-GB" }],
   ["ca", { country: "ca", language: "en-CA" }],
   ["ca-fr", { country: "ca", language: "fr-CA" }],
 ]);
-const directoryCode = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
+const marketNames = {
+  us: "United States",
+  gb: "United Kingdom",
+  ca: "Canada (English)",
+  "ca-fr": "Canada (français)",
+  tw: "Taiwan",
+  sg: "Singapore",
+  jp: "Japan",
+  kr: "South Korea",
+  vn: "Vietnam",
+  fr: "France",
+  de: "Germany",
+  es: "Spain",
+  it: "Italy",
+  br: "Brazil",
+};
+const directoryCode = /(?:^|\/)(?:my-2026-story|demo)(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
+
+const demoStore = document.querySelector("[data-demo-store]");
+if (demoStore) {
+  const annualLink = document.querySelector("[data-demo-year-story]");
+  const market = campaignQuery.get("market");
+  const language = campaignQuery.get("lang");
+  const returnURL = new URL(annualLink.href);
+  if (Object.hasOwn(marketNames, market) && market !== "ca-fr") {
+    const url = new URL(demoStore.href);
+    url.pathname = `/${market}/app/id6846756552`;
+    returnURL.searchParams.set("market", market);
+    if (market === "ca" && (language === "fr-CA" || language === "en-CA")) {
+      url.searchParams.set("l", language);
+      returnURL.searchParams.set("lang", language);
+    }
+    if (directoryCode) {
+      url.searchParams.set("ct", `et_2026_${directoryCode}_${market}`);
+      url.searchParams.set("ppid", demoStore.dataset.annualPage);
+    }
+    demoStore.href = url.href;
+  }
+  if (directoryCode || campaignSource === "share") returnURL.searchParams.set("source", campaignSource);
+  annualLink.href = returnURL.href;
+}
 let getShareSection = () => null;
 
 if (directoryCode || campaignSource === "share") {
@@ -33,22 +74,6 @@ if (directoryCode || campaignSource === "share") {
 }
 
 if (campaignStorefront && primaryStoreLink) {
-  const marketNames = {
-    us: "United States",
-    gb: "United Kingdom",
-    ca: "Canada (English)",
-    "ca-fr": "Canada (français)",
-    tw: "Taiwan",
-    sg: "Singapore",
-    jp: "Japan",
-    kr: "South Korea",
-    vn: "Vietnam",
-    fr: "France",
-    de: "Germany",
-    es: "Spain",
-    it: "Italy",
-    br: "Brazil",
-  };
   const marketLinks = new Map();
   const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
   const browserLocale = new Intl.Locale(navigator.language || "en");
@@ -90,23 +115,32 @@ if (campaignStorefront && primaryStoreLink) {
   // A localized campaign link takes precedence over the browser's default region.
   const setDestination = () => {
     primaryStoreLink.href = marketLinks.get(campaignStorefront.value);
+    if (standaloneDemoLink) {
+      const url = new URL(standaloneDemoLink.href);
+      const region = regionalStorefronts.get(campaignStorefront.value);
+      const market = region?.country ?? campaignStorefront.value;
+      url.searchParams.set("market", market);
+      if (market === "ca") url.searchParams.set("lang", region.language);
+      else url.searchParams.delete("lang");
+      if (directoryCode || campaignSource === "share") url.searchParams.set("source", campaignSource);
+      standaloneDemoLink.href = url.href;
+    }
   };
-  const getSharedMarket = () => {
-    if (campaignSource !== "share") return;
+  const getRequestedMarket = () => {
     const market = campaignQuery.get("market");
-    if (market === "gb") return market;
     if (market === "ca") {
       const language = campaignQuery.get("lang");
       if (language === "fr-CA") return "ca-fr";
       if (language === "en-CA") return "ca";
       return defaultCanadianMarket;
     }
+    if (marketLinks.has(market) && market !== "ca-fr") return market;
   };
   const syncLanguageMarket = () => {
     const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
     const browserMarket = browserLocale.region?.toLowerCase();
     const defaultMarket = browserMarket === "ca" ? defaultCanadianMarket : browserMarket;
-    campaignStorefront.value = linkedMarket ?? getSharedMarket() ?? (marketLinks.has(defaultMarket) ? defaultMarket : "us");
+    campaignStorefront.value = linkedMarket ?? getRequestedMarket() ?? (marketLinks.has(defaultMarket) ? defaultMarket : "us");
     setDestination();
   };
   syncLanguageMarket();
