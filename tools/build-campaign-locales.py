@@ -201,6 +201,7 @@ def render_translation(campaign, anchor, sources, translations):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-itunes-app" content="app-id=6846756552">
   <title>{title} | EverThen</title>
   <meta name="description" content="{description}">
   <link rel="canonical" href="{absolute_url(campaign, locale)}">
