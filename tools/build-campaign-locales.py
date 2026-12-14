@@ -51,6 +51,19 @@ SEARCH_DESCRIPTORS = {
     "it": "Crea un fotolibro digitale o un breve video di ricordi su iPhone.",
     "pt-BR": "Crie um álbum de fotos digital ou um vídeo de lembranças no iPhone.",
 }
+CHRISTMAS_SHARE_COPY = {
+    "en": ("Christmas in five photos", "Pick five moments from Christmas. Preview the first photo book or short film free on iPhone."),
+    "zh-Hant-TW": ("五張相片，留住今年聖誕", "從上菜前到散場後，挑五張想留下的相片，在 iPhone 免費預覽相片書或回憶短片。"),
+    "zh-Hans": ("用五张照片记下今年圣诞", "从餐桌到散场，挑五张舍不得忘的照片，在 iPhone 免费预览电子相册或回忆短片。"),
+    "ja": ("クリスマスの思い出を写真5枚で", "今年のクリスマスから写真を5枚。iPhoneで最初のフォトブックやショート動画を無料でプレビュー。"),
+    "ko": ("크리스마스 추억을 사진 다섯 장으로", "성탄절의 다섯 순간을 골라 iPhone에서 첫 포토북이나 짧은 영상을 무료로 미리 보세요."),
+    "vi": ("Kỷ niệm Noel qua năm tấm ảnh", "Chọn năm khoảnh khắc đêm Noel và xem thử miễn phí sách ảnh hoặc phim ngắn đầu tiên trên iPhone."),
+    "fr-FR": ("Noël en cinq photos", "Gardez cinq moments de Noël. Prévisualisez gratuitement votre premier livre photo ou film court sur iPhone."),
+    "de-DE": ("Weihnachten in fünf Fotos", "Wähle fünf Weihnachtsmomente und sieh dir dein erstes Fotobuch oder deinen kurzen Film gratis auf dem iPhone an."),
+    "es-ES": ("Tu Navidad en cinco fotos", "Elige cinco momentos de estas fiestas y previsualiza gratis tu primer fotolibro digital o vídeo corto en iPhone."),
+    "it": ("Il tuo Natale in cinque foto", "Scegli cinque scatti delle feste. Guarda gratis l’anteprima del tuo primo fotolibro o breve video su iPhone."),
+    "pt-BR": ("Seu Natal em cinco fotos", "Da cozinha antes da ceia à manhã seguinte. Veja de graça a prévia do seu primeiro fotolivro ou filme curto no iPhone."),
+}
 STILL_DESCRIPTIONS = {
     "zh-Hant-TW": ("EverThen 內的家庭相片書示例", "EverThen 內的海邊日落回憶短片示例"),
     "zh-Hans": ("EverThen 内的家庭电子相册示例", "EverThen 内的海边日落回忆短片示例"),
@@ -196,6 +209,10 @@ def render_translation(campaign, anchor, sources, translations):
   </section>
 '''
     script_version = "directory-sources" if campaign == "my-2026-story" else "localized-share"
+    share_title = title
+    share_description = description
+    if campaign == "christmas-memories":
+        share_title, share_description = map(escape, CHRISTMAS_SHARE_COPY[locale])
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -207,8 +224,8 @@ def render_translation(campaign, anchor, sources, translations):
   <link rel="canonical" href="{absolute_url(campaign, locale)}">
 {alternate_links(campaign)}
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{title} | EverThen">
-  <meta property="og:description" content="{description}">
+  <meta property="og:title" content="{share_title} | EverThen">
+  <meta property="og:description" content="{share_description}">
   <meta property="og:url" content="{absolute_url(campaign, locale)}">
   <meta property="og:site_name" content="EverThen">
   <meta property="og:image" content="{SITE}my-2026-story/everthen-app-icon.jpg">
