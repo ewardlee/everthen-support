@@ -44,6 +44,7 @@ if (campaignStorefront && primaryStoreLink) {
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
+    if (url.searchParams.has("action")) continue;
     const market = url.pathname.split("/")[1];
     if (!Object.hasOwn(marketNames, market)) continue;
     const section = link.closest("section[lang][id]");
