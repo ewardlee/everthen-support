@@ -43,9 +43,10 @@ if (campaignStorefront && primaryStoreLink) {
     if (marketLinks.has(market)) campaignStorefront.add(new Option(name, market));
   }
 
-  // A browser region is a starting choice. The visitor can choose a different store.
+  // A localized campaign link takes precedence over the browser's default region.
+  const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
   const browserMarket = new Intl.Locale(navigator.language).region?.toLowerCase();
-  campaignStorefront.value = marketLinks.has(browserMarket) ? browserMarket : "us";
+  campaignStorefront.value = linkedMarket ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
   const setDestination = () => {
     primaryStoreLink.href = marketLinks.get(campaignStorefront.value);
   };
