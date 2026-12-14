@@ -266,7 +266,7 @@ def render_translation(campaign, anchor, sources, translations):
         other_title = re.search(r"<h2>(.*?)</h2>", translations[other][anchor])[1]
         neighbors.append(f'<a href="../../{other}/{locale.lower()}/">{other_title}</a>')
     feedback = render_feedback(campaign, locale, market)
-    script_version = "annual-preview-store" if campaign == "my-2026-story" else "localized-share"
+    script_version = "annual-press-attribution" if campaign == "my-2026-story" else "localized-share"
     share_title = title
     share_description = description
     if campaign in SEASONAL_SHARE_COPY:

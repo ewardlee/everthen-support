@@ -3,6 +3,7 @@ const primaryStoreLink = document.querySelector(".intro .store-badge");
 const guideStoreLink = document.querySelector("[data-guide-store]");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
+const annualPressVisit = campaignSource === "press" && /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname);
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const previewStoreLink = document.querySelector("[data-preview-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
@@ -51,6 +52,15 @@ const marketNames = {
 };
 const directoryCode = /(?:^|\/)(?:my-2026-story|demo)(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
+
+function annualPressCode(url) {
+  const market = url.pathname.split("/")[1];
+  if (market === "ca") {
+    const language = url.searchParams.get("l") === "fr-CA" ? "fr" : "en";
+    return `et_2026_press_ca_${language}`;
+  }
+  return `et_2026_press_${market}`;
+}
 
 const homeStoreLink = document.querySelector("[data-home-store]");
 if (homeStoreLink) {
@@ -131,13 +141,15 @@ if (demoDestination) {
     }
     demoDestination.href = url.href;
   }
-  if (directoryCode || campaignSource === "share") returnURL?.searchParams.set("source", campaignSource);
+  if (directoryCode || campaignSource === "share" || fromPress) {
+    returnURL?.searchParams.set("source", fromPress ? "press" : campaignSource);
+  }
   if (fromDemoShare) returnURL?.searchParams.set("source", "share");
   if (demoAnnualLink) demoAnnualLink.href = returnURL.href;
 }
 let getShareSection = () => null;
 
-if (directoryCode || campaignSource === "share") {
+if (directoryCode || campaignSource === "share" || annualPressVisit) {
   for (const link of document.querySelectorAll("main nav a[lang], main section[lang][id] > h2 > a")) {
     const url = new URL(link.href);
     url.searchParams.set("source", campaignSource);
@@ -147,7 +159,9 @@ if (directoryCode || campaignSource === "share") {
   if (localizedStoreLink) {
     const url = new URL(localizedStoreLink.href);
     const campaign = url.searchParams.get("ct");
-    if (directoryCode) {
+    if (annualPressVisit) {
+      url.searchParams.set("ct", annualPressCode(url));
+    } else if (directoryCode) {
       url.searchParams.set("ct", `et_2026_${directoryCode}_${url.pathname.split("/")[1]}`);
     } else if (campaign?.includes("_locale_")) {
       url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
@@ -171,7 +185,9 @@ if (campaignStorefront && primaryStoreLink) {
     if (!Object.hasOwn(marketNames, market)) continue;
     const section = link.closest("section[lang][id]");
     if (section) marketSections.set(market, section);
-    if (directoryCode) {
+    if (annualPressVisit) {
+      url.searchParams.set("ct", annualPressCode(url));
+    } else if (directoryCode) {
       url.searchParams.set("ct", `et_2026_${directoryCode}_${market}`);
     } else if (campaignSource === "share") {
       const campaign = url.searchParams.get("ct");
@@ -205,12 +221,16 @@ if (campaignStorefront && primaryStoreLink) {
     const marketSection = marketSections.get(market);
     const regionalGuide = marketSection && location.hash === `#${marketSection.id}`
       ? marketSection.querySelector("[data-regional-guide-store]") : null;
-    const downloadHref = regionalGuide?.href ?? marketLinks.get(market);
+    const downloadURL = new URL(regionalGuide?.href ?? marketLinks.get(market));
+    if (annualPressVisit) downloadURL.searchParams.set("ct", annualPressCode(downloadURL));
+    const downloadHref = downloadURL.href;
     primaryStoreLink.href = downloadHref;
     if (previewStoreLink) previewStoreLink.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
-      if (campaignSource !== "share") guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
+      if (campaignSource !== "share" && !annualPressVisit) {
+        guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
+      }
       guideStoreLink.href = guideURL.href;
     }
     if (storefrontReviewLink) {
@@ -228,7 +248,7 @@ if (campaignStorefront && primaryStoreLink) {
       url.searchParams.set("market", market);
       if (market === "ca") url.searchParams.set("lang", region.language);
       else url.searchParams.delete("lang");
-      url.searchParams.set("source", directoryCode || campaignSource === "share" ? campaignSource : "year-story");
+      url.searchParams.set("source", directoryCode || campaignSource === "share" || annualPressVisit ? campaignSource : "year-story");
       standaloneDemoLink.href = url.href;
     }
   };
