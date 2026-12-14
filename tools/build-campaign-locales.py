@@ -64,6 +64,37 @@ CHRISTMAS_SHARE_COPY = {
     "it": ("Il tuo Natale in cinque foto", "Scegli cinque scatti delle feste. Guarda gratis l’anteprima del tuo primo fotolibro o breve video su iPhone."),
     "pt-BR": ("Seu Natal em cinco fotos", "Da cozinha antes da ceia à manhã seguinte. Veja de graça a prévia do seu primeiro fotolivro ou filme curto no iPhone."),
 }
+ANNUAL_SHARE_COPY = {
+    "en": ("Your 2026 in five photos", "Pick five photos that feel like your year. Preview your first photo book or short film free on iPhone."),
+    "zh-Hant-TW": ("用五張相片回顧你的 2026", "挑五張一看就想起今年的相片，在 iPhone 免費預覽你的第一本相片書或回憶短片。"),
+    "zh-Hans": ("五张照片，回顾你的 2026", "从手机里挑五张最像今年的照片，在 iPhone 免费预览第一本电子相册或回忆短片。"),
+    "ja": ("写真5枚で振り返る、あなたの2026年", "今年を思い出す写真を5枚。iPhoneで最初のフォトブックや短い動画を無料でプレビュー。"),
+    "ko": ("사진 다섯 장으로 돌아보는 2026년", "올해가 떠오르는 사진을 골라 iPhone에서 첫 포토북이나 짧은 영상을 무료로 미리 보세요."),
+    "vi": ("Năm 2026 của bạn qua năm tấm ảnh", "Chọn năm tấm ảnh gợi nhớ cả năm và xem thử miễn phí sách ảnh hoặc phim ngắn đầu tiên trên iPhone."),
+    "fr-FR": ("Votre année 2026 en cinq photos", "Choisissez cinq images de votre année. Prévisualisez gratuitement votre premier livre photo ou film court sur iPhone."),
+    "de-DE": ("Dein Jahr 2026 in fünf Fotos", "Wähle fünf Bilder aus deinem Jahr. Sieh dir dein erstes Fotobuch oder deinen kurzen Film gratis auf dem iPhone an."),
+    "es-ES": ("Tu 2026 en cinco fotos", "Elige cinco momentos de tu año y previsualiza gratis tu primer fotolibro digital o vídeo corto en iPhone."),
+    "it": ("Il tuo 2026 in cinque scatti", "Scegli cinque foto che raccontano il tuo anno. Guarda gratis l’anteprima del primo fotolibro o breve video su iPhone."),
+    "pt-BR": ("Seu 2026 em cinco fotos", "Escolha cinco fotos com a cara do seu ano. Veja de graça a prévia do primeiro fotolivro ou filme curto no iPhone."),
+}
+NEW_YEAR_SHARE_COPY = {
+    "en": ("Start your 2027 story with one photo", "Start with one photo. Add up to five and preview your first photo book or short film free on iPhone."),
+    "zh-Hant-TW": ("用一張相片開啟你的 2027", "從第一張相片開始，最多選五張，在 iPhone 免費預覽新年的第一本相片書或回憶短片。"),
+    "zh-Hans": ("用第一张照片开始你的 2027", "从一张照片开始，最多选五张，在 iPhone 免费预览新年的第一本电子相册或回忆短片。"),
+    "ja": ("お正月の一枚から始める2027年", "初詣や家族の写真を5枚まで。iPhoneで新年のフォトブックや短い動画を無料でプレビュー。"),
+    "ko": ("2027년의 첫 사진으로 시작해요", "새해 첫 사진부터 다섯 장까지 골라 iPhone에서 첫 포토북이나 짧은 영상을 무료로 미리 보세요."),
+    "vi": ("Bắt đầu năm 2027 bằng một tấm ảnh", "Chọn tối đa năm ảnh đầu năm và xem thử miễn phí sách ảnh hoặc phim ngắn đầu tiên trên iPhone."),
+    "fr-FR": ("Votre première photo de 2027", "Partez d’une photo, puis ajoutez-en jusqu’à cinq. Prévisualisez votre premier livre photo ou film gratuitement sur iPhone."),
+    "de-DE": ("Dein erstes Foto für 2027", "Beginne mit einem Bild, ergänze bis zu fünf und sieh dir dein erstes Fotobuch oder deinen Film gratis auf dem iPhone an."),
+    "es-ES": ("Tu primera foto de 2027", "De las campanadas a Reyes, elige hasta cinco fotos. Previsualiza gratis tu primer fotolibro o vídeo corto en iPhone."),
+    "it": ("Il tuo 2027 inizia con una foto", "Inizia con uno scatto e scegline fino a cinque. Guarda gratis l’anteprima del primo fotolibro o breve video su iPhone."),
+    "pt-BR": ("A primeira foto do seu 2027", "Da virada aos primeiros dias, escolha até cinco fotos. Veja de graça a prévia do primeiro fotolivro ou filme no iPhone."),
+}
+SEASONAL_SHARE_COPY = {
+    "christmas-memories": CHRISTMAS_SHARE_COPY,
+    "my-2026-story": ANNUAL_SHARE_COPY,
+    "new-year-new-stories": NEW_YEAR_SHARE_COPY,
+}
 STILL_DESCRIPTIONS = {
     "zh-Hant-TW": ("EverThen 內的家庭相片書示例", "EverThen 內的海邊日落回憶短片示例"),
     "zh-Hans": ("EverThen 内的家庭电子相册示例", "EverThen 内的海边日落回忆短片示例"),
@@ -211,8 +242,8 @@ def render_translation(campaign, anchor, sources, translations):
     script_version = "directory-sources" if campaign == "my-2026-story" else "localized-share"
     share_title = title
     share_description = description
-    if campaign == "christmas-memories":
-        share_title, share_description = map(escape, CHRISTMAS_SHARE_COPY[locale])
+    if campaign in SEASONAL_SHARE_COPY:
+        share_title, share_description = map(escape, SEASONAL_SHARE_COPY[campaign][locale])
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
