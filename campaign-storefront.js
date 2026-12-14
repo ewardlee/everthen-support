@@ -55,12 +55,13 @@ if (homeStoreLink) {
     : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
 
   if (marketLocale) {
-    const url = new URL(homeStoreLink.href);
-    url.pathname = `/${market}/app/id6846756552`;
-    if (browserLocale.language === new Intl.Locale(marketLocale).language) {
-      url.searchParams.set("l", marketLocale);
+    const useMarketLanguage = browserLocale.language === new Intl.Locale(marketLocale).language;
+    for (const link of document.querySelectorAll("[data-home-store], [data-home-review]")) {
+      const url = new URL(link.href);
+      url.pathname = `/${market}/app/id6846756552`;
+      if (useMarketLanguage) url.searchParams.set("l", marketLocale);
+      link.href = url.href;
     }
-    homeStoreLink.href = url.href;
   }
 }
 
