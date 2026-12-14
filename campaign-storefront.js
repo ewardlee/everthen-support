@@ -16,7 +16,7 @@ if (campaignStorefront && primaryStoreLink) {
     br: "Brazil",
   };
   const marketLinks = new Map();
-  const marketSections = new Map();
+  const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
   const campaignSource = new URLSearchParams(location.search).get("source");
   const fromGetIndieApps = location.pathname.endsWith("/my-2026-story/")
     && campaignSource === "get-indie-apps";
@@ -44,14 +44,18 @@ if (campaignStorefront && primaryStoreLink) {
   }
 
   // A localized campaign link takes precedence over the browser's default region.
-  const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
-  const browserMarket = new Intl.Locale(navigator.language).region?.toLowerCase();
-  campaignStorefront.value = linkedMarket ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
   const setDestination = () => {
     primaryStoreLink.href = marketLinks.get(campaignStorefront.value);
   };
-  setDestination();
+  const syncLanguageMarket = () => {
+    const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
+    const browserMarket = new Intl.Locale(navigator.language).region?.toLowerCase();
+    campaignStorefront.value = linkedMarket ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
+    setDestination();
+  };
+  syncLanguageMarket();
   campaignStorefront.addEventListener("change", setDestination);
+  window.addEventListener("hashchange", syncLanguageMarket);
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
 
   const sharePanel = document.querySelector("[data-share-panel]");
@@ -66,12 +70,10 @@ if (campaignStorefront && primaryStoreLink) {
     shareButton.addEventListener("click", async () => {
       const canonical = document.querySelector('link[rel="canonical"]');
       const shareURL = new URL(canonical.href);
-      const sections = [...marketSections.values()];
-      const section = sections.find((item) => "#" + item.id === location.hash)
-        ?? marketSections.get(campaignStorefront.value);
+      const section = marketSections.get(campaignStorefront.value);
       if (section) shareURL.hash = section.id;
       shareURL.searchParams.set("source", "share");
-      const title = section?.querySelector("h2").textContent ?? document.querySelector("h1").textContent;
+      const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
       manualLink.hidden = true;
       shareStatus.textContent = "";
 
