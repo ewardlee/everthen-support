@@ -6,6 +6,7 @@ const localizedStoreLink = document.querySelector("[data-localized-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
 const regionalStorefronts = new Map([
+  ["au", { country: "au", language: "en-AU" }],
   ["gb", { country: "gb", language: "en-GB" }],
   ["ca", { country: "ca", language: "en-CA" }],
   ["ca-fr", { country: "ca", language: "fr-CA" }],
@@ -13,6 +14,7 @@ const regionalStorefronts = new Map([
 const marketNames = {
   us: "United States",
   gb: "United Kingdom",
+  au: "Australia",
   ca: "Canada (English)",
   "ca-fr": "Canada (français)",
   tw: "Taiwan",
