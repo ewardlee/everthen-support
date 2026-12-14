@@ -78,14 +78,14 @@ ANNUAL_SHARE_COPY = {
     "pt-BR": ("Seu 2026 em cinco fotos", "Escolha cinco fotos com a cara do seu ano. Veja de graça a prévia do primeiro fotolivro ou filme curto no iPhone."),
 }
 NEW_YEAR_SHARE_COPY = {
-    "en": ("Start your 2027 story with one photo", "Start with one photo. Add up to five and preview your first photo book or short film free on iPhone."),
+    "en": ("Start your 2027 story with one photo", "Start with one photo. Choose up to five in total and preview your first photo book or short film free on iPhone."),
     "zh-Hant-TW": ("用一張相片開啟你的 2027", "從第一張相片開始，最多選五張，在 iPhone 免費預覽新年的第一本相片書或回憶短片。"),
     "zh-Hans": ("用第一张照片开始你的 2027", "从一张照片开始，最多选五张，在 iPhone 免费预览新年的第一本电子相册或回忆短片。"),
     "ja": ("お正月の一枚から始める2027年", "初詣や家族の写真を5枚まで。iPhoneで新年のフォトブックや短い動画を無料でプレビュー。"),
     "ko": ("2027년의 첫 사진으로 시작해요", "새해 첫 사진부터 다섯 장까지 골라 iPhone에서 첫 포토북이나 짧은 영상을 무료로 미리 보세요."),
     "vi": ("Bắt đầu năm 2027 bằng một tấm ảnh", "Chọn tối đa năm ảnh đầu năm và xem thử miễn phí sách ảnh hoặc phim ngắn đầu tiên trên iPhone."),
-    "fr-FR": ("Votre première photo de 2027", "Partez d’une photo, puis ajoutez-en jusqu’à cinq. Prévisualisez votre premier livre photo ou film gratuitement sur iPhone."),
-    "de-DE": ("Dein erstes Foto für 2027", "Beginne mit einem Bild, ergänze bis zu fünf und sieh dir dein erstes Fotobuch oder deinen Film gratis auf dem iPhone an."),
+    "fr-FR": ("Votre première photo de 2027", "Commencez avec une photo. Avec cinq photos au plus, prévisualisez votre premier livre photo ou film gratuitement sur iPhone."),
+    "de-DE": ("Dein erstes Foto für 2027", "Beginne mit einem Bild. Sieh dir dein erstes Fotobuch oder deinen Film mit bis zu fünf Fotos gratis auf dem iPhone an."),
     "es-ES": ("Tu primera foto de 2027", "De las campanadas a Reyes, elige hasta cinco fotos. Previsualiza gratis tu primer fotolibro o vídeo corto en iPhone."),
     "it": ("Il tuo 2027 inizia con una foto", "Inizia con uno scatto e scegline fino a cinque. Guarda gratis l’anteprima del primo fotolibro o breve video su iPhone."),
     "pt-BR": ("A primeira foto do seu 2027", "Da virada aos primeiros dias, escolha até cinco fotos. Veja de graça a prévia do primeiro fotolivro ou filme no iPhone."),
