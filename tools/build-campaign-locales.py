@@ -40,7 +40,7 @@ LOCALES = {
     "pt-BR": ("pt-BR", "br", "Português do Brasil", "Primeiro, um álbum de fotos de família. Depois, um vídeo curto do pôr do sol à beira-mar. A demonstração não tem som."),
 }
 SEARCH_DESCRIPTORS = {
-    "zh-Hant-TW": "在 iPhone 製作數碼相片書或回憶短片。",
+    "zh-Hant-TW": "用 iPhone 製作數位相片書或回憶短片。",
     "zh-Hans": "在 iPhone 上制作电子相册或回忆短片。",
     "ja": "iPhoneでデジタルフォトブックや思い出のショート動画に。",
     "ko": "iPhone에서 디지털 포토북이나 짧은 추억 영상으로 만들어 보세요.",
