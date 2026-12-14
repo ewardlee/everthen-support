@@ -155,6 +155,8 @@ def absolute_url(campaign, locale=""):
 def alternate_links(campaign):
     languages = [("en", ""), ("x-default", "")]
     languages.extend((info[0], info[0]) for info in LOCALES.values())
+    if campaign == "new-year-new-stories":
+        languages.append(("fr-DZ", "fr-DZ"))
     return "\n".join(
         f'  <link rel="alternate" hreflang="{language}" href="{absolute_url(campaign, path)}">'
         for language, path in languages
@@ -223,6 +225,8 @@ def render_translation(campaign, anchor, sources, translations):
         f'<a lang="{lang}" href="../{lang.lower()}/">{name}</a>'
         for lang, _, name, _ in LOCALES.values() if lang != locale
     )
+    if campaign == "new-year-new-stories" and locale == "fr-FR":
+        nav.append('<a lang="fr-DZ" href="../fr-dz/">Français (Algérie)</a>')
     group = SEASONAL_CAMPAIGNS if campaign in SEASONAL_CAMPAIGNS else EVERGREEN_CAMPAIGNS
     neighbors = []
     for other in group:
@@ -320,6 +324,7 @@ def main():
     sitemap = ROOT / "sitemap.xml"
     original = SITEMAP_LOCALES.sub("", sitemap.read_text())
     urls = [absolute_url(campaign, info[0]) for campaign in CAMPAIGNS for info in LOCALES.values()]
+    urls.append(absolute_url("new-year-new-stories", "fr-DZ"))
     block = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
     sitemap_xml = original.replace("</urlset>", f"  <!-- Campaign locales -->\n{block}\n  <!-- End campaign locales -->\n</urlset>")
     sitemap.write_text(sitemap_xml, encoding="utf-8")
