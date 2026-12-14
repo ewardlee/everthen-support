@@ -36,7 +36,8 @@ const marketNames = {
 const directoryCode = /(?:^|\/)(?:my-2026-story|demo)(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
 
-if (campaignSource === "facebook") {
+// Facebook preview cards can drop the custom source but keep Facebook's click parameter.
+if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.has("fbclid"))) {
   for (const link of document.querySelectorAll("a[data-facebook-campaign]")) {
     const url = new URL(link.href);
     url.searchParams.set("ct", link.dataset.facebookCampaign);
