@@ -143,6 +143,11 @@ ANNUAL_REVIEW_LABELS = {
     "it": "Pubblica una recensione sull’App Store",
     "pt-BR": "Publicar uma avaliação na App Store",
 }
+FEEDBACK_SUBJECTS = {
+    "christmas-memories": "EverThen Christmas",
+    "my-2026-story": "EverThen 2026",
+    "new-year-new-stories": "EverThen New Year",
+}
 SECTION = re.compile(r'(<section lang="([\w-]+)" id="\2">)(.*?)</section>', re.S)
 ALTERNATES = re.compile(r'  <!-- Locale alternates -->\n.*?  <!-- End locale alternates -->\n', re.S)
 SITEMAP_LOCALES = re.compile(r'  <!-- (?:Seasonal|Campaign) locales -->\n.*?  <!-- End (?:seasonal|campaign) locales -->\n', re.S)
@@ -211,6 +216,32 @@ def render_preview(campaign, locale, label, demo, body):
     </figure>'''
 
 
+def render_feedback(campaign, locale, market):
+    if campaign not in FEEDBACK_SUBJECTS:
+        return ""
+    copy_locale = "fr-FR" if locale in {"fr-CA", "fr-DZ"} else locale
+    if copy_locale == "en":
+        question = "Which version would you keep?"
+        prompt = "After trying EverThen, tell us whether you’d keep the photo book or short film. A line or two is enough. Your photos can stay on your iPhone."
+        action = "Send private feedback by email"
+        review_label = "Leave a public App Store review"
+    else:
+        question, prompt, action = ANNUAL_FEEDBACK[copy_locale]
+        review_label = ANNUAL_REVIEW_LABELS[copy_locale]
+    subject = quote(f"{FEEDBACK_SUBJECTS[campaign]} | feedback | {locale}")
+    review_locale = {"en": "en-US", "zh-Hant-TW": "zh-TW", "fr-DZ": "fr-FR"}.get(locale, locale)
+    review_query = urlencode({"action": "write-review", "l": review_locale})
+    review_link = escape(f"https://apps.apple.com/{market}/app/id6846756552?{review_query}")
+    adaptive_review = " data-storefront-review" if locale == "en" else ""
+    return f'''  <section id="private-feedback">
+    <h2>{escape(question)}</h2>
+    <p>{escape(prompt)}</p>
+    <p><a href="mailto:support@docmate.me?subject={subject}">{escape(action)}</a></p>
+    <p><a href="{review_link}"{adaptive_review}>{escape(review_label)}</a></p>
+  </section>
+'''
+
+
 def render_translation(campaign, anchor, sources, translations):
     locale, market, label, demo = LOCALES[anchor]
     body = translations[campaign][anchor]
@@ -234,20 +265,7 @@ def render_translation(campaign, anchor, sources, translations):
             continue
         other_title = re.search(r"<h2>(.*?)</h2>", translations[other][anchor])[1]
         neighbors.append(f'<a href="../../{other}/{locale.lower()}/">{other_title}</a>')
-    feedback = ""
-    if campaign == "my-2026-story":
-        question, prompt, action = map(escape, ANNUAL_FEEDBACK[locale])
-        subject = quote(f"EverThen 2026 | feedback | {locale}")
-        review_locale = "zh-TW" if market == "tw" else locale
-        review_query = urlencode({"action": "write-review", "l": review_locale})
-        review_link = escape(f"https://apps.apple.com/{market}/app/id6846756552?{review_query}")
-        feedback = f'''  <section id="private-feedback">
-    <h2>{question}</h2>
-    <p>{prompt}</p>
-    <p><a href="mailto:support@docmate.me?subject={subject}">{action}</a></p>
-    <p><a href="{review_link}">{escape(ANNUAL_REVIEW_LABELS[locale])}</a></p>
-  </section>
-'''
+    feedback = render_feedback(campaign, locale, market)
     script_version = "annual-preview-store" if campaign == "my-2026-story" else "localized-share"
     share_title = title
     share_description = description
