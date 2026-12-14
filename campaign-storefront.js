@@ -175,7 +175,9 @@ if (campaignStorefront && primaryStoreLink) {
       url.searchParams.set("ct", `et_2026_${directoryCode}_${market}`);
     } else if (campaignSource === "share") {
       const campaign = url.searchParams.get("ct");
-      if (campaign?.includes("_web_")) {
+      if (link.hasAttribute("data-regional-guide-store")) {
+        url.searchParams.set("ct", `et_2026_share_${market}`);
+      } else if (campaign?.includes("_web_")) {
         url.searchParams.set("ct", campaign.replace("_web_", "_share_"));
       }
     }
@@ -199,7 +201,11 @@ if (campaignStorefront && primaryStoreLink) {
 
   // A localized campaign link takes precedence over the browser's default region.
   const setDestination = () => {
-    const downloadHref = marketLinks.get(campaignStorefront.value);
+    const market = campaignStorefront.value;
+    const marketSection = marketSections.get(market);
+    const regionalGuide = marketSection && location.hash === `#${marketSection.id}`
+      ? marketSection.querySelector("[data-regional-guide-store]") : null;
+    const downloadHref = regionalGuide?.href ?? marketLinks.get(market);
     primaryStoreLink.href = downloadHref;
     if (previewStoreLink) previewStoreLink.href = downloadHref;
     if (guideStoreLink) {
