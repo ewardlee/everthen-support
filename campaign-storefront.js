@@ -46,6 +46,24 @@ const marketNames = {
 const directoryCode = /(?:^|\/)(?:my-2026-story|demo)(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
 
+const homeStoreLink = document.querySelector("[data-home-store]");
+if (homeStoreLink) {
+  const browserLocale = new Intl.Locale(navigator.language || "en");
+  const market = browserLocale.region?.toLowerCase();
+  const marketLocale = market === "ca" && browserLocale.language === "fr"
+    ? "fr-CA"
+    : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
+
+  if (marketLocale) {
+    const url = new URL(homeStoreLink.href);
+    url.pathname = `/${market}/app/id6846756552`;
+    if (browserLocale.language === new Intl.Locale(marketLocale).language) {
+      url.searchParams.set("l", marketLocale);
+    }
+    homeStoreLink.href = url.href;
+  }
+}
+
 // Facebook preview cards can drop the custom source but keep Facebook's click parameter.
 if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.has("fbclid"))) {
   for (const link of document.querySelectorAll("a[data-facebook-campaign]")) {
