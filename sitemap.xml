@@ -24,7 +24,7 @@
   <url>
     <loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/</loc>
   </url>
-  <!-- Seasonal locales -->
+  <!-- Campaign locales -->
   <url><loc>https://ewardlee.github.io/everthen-support/christmas-memories/zh-hant-tw/</loc></url>
   <url><loc>https://ewardlee.github.io/everthen-support/christmas-memories/zh-hans/</loc></url>
   <url><loc>https://ewardlee.github.io/everthen-support/christmas-memories/ja/</loc></url>
@@ -55,5 +55,35 @@
   <url><loc>https://ewardlee.github.io/everthen-support/new-year-new-stories/es-es/</loc></url>
   <url><loc>https://ewardlee.github.io/everthen-support/new-year-new-stories/it/</loc></url>
   <url><loc>https://ewardlee.github.io/everthen-support/new-year-new-stories/pt-br/</loc></url>
-  <!-- End seasonal locales -->
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/zh-hant-tw/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/zh-hans/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/ja/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/ko/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/vi/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/fr-fr/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/de-de/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/es-es/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/it/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/travel-memories/pt-br/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/zh-hant-tw/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/zh-hans/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/ja/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/ko/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/vi/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/fr-fr/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/de-de/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/es-es/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/it/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/our-love-story/pt-br/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/zh-hant-tw/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/zh-hans/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/ja/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/ko/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/vi/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/fr-fr/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/de-de/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/es-es/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/it/</loc></url>
+  <url><loc>https://ewardlee.github.io/everthen-support/my-child-growing-up/pt-br/</loc></url>
+  <!-- End campaign locales -->
 </urlset>

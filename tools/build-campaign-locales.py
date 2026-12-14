@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate standalone translations from the established seasonal campaign pages."""
+"""Regenerate standalone translations from the established campaign pages."""
 
 from html import escape, unescape
 from pathlib import Path
@@ -9,10 +9,21 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://ewardlee.github.io/everthen-support/"
-CAMPAIGNS = {
+SEASONAL_CAMPAIGNS = {
     "christmas-memories": "et_xmas_locale",
     "my-2026-story": "et_2026_locale",
     "new-year-new-stories": "et_newyear_2027_locale",
+}
+EVERGREEN_CAMPAIGNS = {
+    "travel-memories": "et_travel_locale",
+    "our-love-story": "et_love_locale",
+    "my-child-growing-up": "et_growing_up_locale",
+}
+CAMPAIGNS = {**SEASONAL_CAMPAIGNS, **EVERGREEN_CAMPAIGNS}
+STILL_IMAGES = {
+    "travel-memories": "05-Film.jpg",
+    "our-love-story": "05-Film.jpg",
+    "my-child-growing-up": "02-Story.jpg",
 }
 # Legacy anchors, SEO languages and App Store markets are separate identifiers.
 LOCALES = {
@@ -39,9 +50,21 @@ SEARCH_DESCRIPTORS = {
     "it": "Crea un fotolibro digitale o un breve video di ricordi su iPhone.",
     "pt-BR": "Crie um álbum de fotos digital ou um vídeo de lembranças no iPhone.",
 }
+STILL_DESCRIPTIONS = {
+    "zh-Hant-TW": ("EverThen 內的家庭相片書示例", "EverThen 內的海邊日落回憶短片示例"),
+    "zh-Hans": ("EverThen 内的家庭电子相册示例", "EverThen 内的海边日落回忆短片示例"),
+    "ja": ("EverThenの家族のフォトブック作例", "EverThenの海辺の夕暮れを映した動画の作例"),
+    "ko": ("EverThen의 가족 포토북 예시", "EverThen의 바닷가 노을 영상 예시"),
+    "vi": ("Mẫu sách ảnh gia đình trong EverThen", "Mẫu phim hoàng hôn bên bờ biển trong EverThen"),
+    "fr-FR": ("Exemple de livre photo de famille dans EverThen", "Exemple de film d’un coucher de soleil au bord de la mer dans EverThen"),
+    "de-DE": ("Beispiel für ein Familienfotobuch in EverThen", "Beispiel für einen Film vom Sonnenuntergang am Meer in EverThen"),
+    "es-ES": ("Ejemplo de fotolibro familiar en EverThen", "Ejemplo de vídeo de una puesta de sol junto al mar en EverThen"),
+    "it": ("Esempio di fotolibro di famiglia in EverThen", "Esempio di video di un tramonto sul mare in EverThen"),
+    "pt-BR": ("Exemplo de álbum de fotos de família no EverThen", "Exemplo de vídeo do pôr do sol à beira-mar no EverThen"),
+}
 SECTION = re.compile(r'(<section lang="([\w-]+)" id="\2">)(.*?)</section>', re.S)
 ALTERNATES = re.compile(r'  <!-- Locale alternates -->\n.*?  <!-- End locale alternates -->\n', re.S)
-SITEMAP_LOCALES = re.compile(r'  <!-- Seasonal locales -->\n.*?  <!-- End seasonal locales -->\n', re.S)
+SITEMAP_LOCALES = re.compile(r'  <!-- (?:Seasonal|Campaign) locales -->\n.*?  <!-- End (?:seasonal|campaign) locales -->\n', re.S)
 
 
 def absolute_url(campaign, locale=""):
@@ -59,7 +82,9 @@ def alternate_links(campaign):
 
 def translation_sections(page):
     sections = {
-        match[2]: re.sub(r'<h2><a href="[a-z-]+/">(.*?)</a></h2>', r'<h2>\1</h2>', match[3])
+        ("it" if match[2] == "it-IT" else match[2]): re.sub(
+            r'<h2><a href="[a-z-]+/">(.*?)</a></h2>', r'<h2>\1</h2>', match[3]
+        )
         for match in SECTION.finditer(page)
     }
     if set(sections) != set(LOCALES):
@@ -83,6 +108,21 @@ def track_store_link(body, campaign, expected_market):
     return rendered
 
 
+def render_preview(campaign, locale, demo):
+    image = STILL_IMAGES.get(campaign)
+    if image:
+        family_book, sunset = STILL_DESCRIPTIONS[locale]
+        alt = family_book if campaign == "my-child-growing-up" else sunset
+        return f'    <img class="story-preview" src="../../press/{image}" width="1320" height="2868" alt="{alt}">'
+    return f'''    <figure class="story-preview">
+      <video controls playsinline preload="none" poster="../../my-2026-story/preview-poster.jpg" width="886" height="1920" aria-labelledby="preview-caption">
+        <source src="../../my-2026-story/app-store-preview.mp4" type="video/mp4">
+        <a href="../../my-2026-story/app-store-preview.mp4">{demo}</a>
+      </video>
+      <figcaption id="preview-caption">{demo}</figcaption>
+    </figure>'''
+
+
 def render_translation(campaign, anchor, sources, translations):
     locale, market, _, demo = LOCALES[anchor]
     body = translations[campaign][anchor]
@@ -96,10 +136,13 @@ def render_translation(campaign, anchor, sources, translations):
         f'<a lang="{lang}" href="../{lang.lower()}/">{name}</a>'
         for lang, _, name, _ in LOCALES.values() if lang != locale
     )
-    neighbors = [
-        f'<a href="../../{other}/{locale.lower()}/">{re.search(r"<h2>(.*?)</h2>", sections[anchor])[1]}</a>'
-        for other, sections in translations.items() if other != campaign
-    ]
+    group = SEASONAL_CAMPAIGNS if campaign in SEASONAL_CAMPAIGNS else EVERGREEN_CAMPAIGNS
+    neighbors = []
+    for other in group:
+        if other == campaign:
+            continue
+        other_title = re.search(r"<h2>(.*?)</h2>", translations[other][anchor])[1]
+        neighbors.append(f'<a href="../../{other}/{locale.lower()}/">{other_title}</a>')
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -129,13 +172,7 @@ def render_translation(campaign, anchor, sources, translations):
       </header>{body}
       <nav><p>{' · '.join(nav)}</p></nav>
     </div>
-    <figure class="story-preview">
-      <video controls playsinline preload="none" poster="../../my-2026-story/preview-poster.jpg" width="886" height="1920" aria-labelledby="preview-caption">
-        <source src="../../my-2026-story/app-store-preview.mp4" type="video/mp4">
-        <a href="../../my-2026-story/app-store-preview.mp4">{demo}</a>
-      </video>
-      <figcaption id="preview-caption">{demo}</figcaption>
-    </figure>
+{render_preview(campaign, locale, demo)}
   </div>
   <footer>
     <p>{' · '.join(neighbors)}</p>
@@ -159,7 +196,8 @@ def main():
             title = re.search(r"<h2>(.*?)</h2>", body)[1]
             linked_body = body.replace(f"<h2>{title}</h2>", f'<h2><a href="{locale.lower()}/">{title}</a></h2>', 1)
             # Keep every original section ID and storefront link for prior inbound URLs.
-            original = re.search(rf'(<section lang="[\w-]+" id="{anchor}">)(.*?)</section>', page, re.S)
+            legacy_anchor = "it-IT" if anchor == "it" and campaign in EVERGREEN_CAMPAIGNS else anchor
+            original = re.search(rf'(<section lang="[\w-]+" id="{legacy_anchor}">)(.*?)</section>', page, re.S)
             page = page[:original.start(2)] + linked_body + page[original.end(2):]
             output = ROOT / campaign / locale.lower() / "index.html"
             output.parent.mkdir(exist_ok=True)
@@ -170,7 +208,7 @@ def main():
     original = SITEMAP_LOCALES.sub("", sitemap.read_text())
     urls = [absolute_url(campaign, info[0]) for campaign in CAMPAIGNS for info in LOCALES.values()]
     block = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
-    sitemap.write_text(original.replace("</urlset>", f"  <!-- Seasonal locales -->\n{block}\n  <!-- End seasonal locales -->\n</urlset>"))
+    sitemap.write_text(original.replace("</urlset>", f"  <!-- Campaign locales -->\n{block}\n  <!-- End campaign locales -->\n</urlset>"))
 
 
 if __name__ == "__main__":
