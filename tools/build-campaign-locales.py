@@ -86,6 +86,18 @@ ANNUAL_FEEDBACK = {
     "it": ("Quale versione conserveresti?", "Dopo aver provato, dicci in una o due frasi se conserveresti il fotolibro o il breve video. Le foto possono restare sul tuo iPhone.", "Invia un commento via email"),
     "pt-BR": ("Qual versão você guardaria?", "Depois de experimentar, conte em uma ou duas frases se você guardaria o álbum de fotos ou o filme curto. Suas fotos podem ficar no seu iPhone.", "Enviar minha opinião por e-mail"),
 }
+ANNUAL_REVIEW_LABELS = {
+    "zh-Hant-TW": "在 App Store 公開分享使用心得",
+    "zh-Hans": "在 App Store 公开分享使用体验",
+    "ja": "App Storeにレビューを書く",
+    "ko": "App Store에 공개 리뷰 남기기",
+    "vi": "Viết đánh giá công khai trên App Store",
+    "fr-FR": "Publier un avis sur l’App Store",
+    "de-DE": "Eine Bewertung im App Store veröffentlichen",
+    "es-ES": "Publicar una reseña en el App Store",
+    "it": "Pubblica una recensione sull’App Store",
+    "pt-BR": "Publicar uma avaliação na App Store",
+}
 SECTION = re.compile(r'(<section lang="([\w-]+)" id="\2">)(.*?)</section>', re.S)
 ALTERNATES = re.compile(r'  <!-- Locale alternates -->\n.*?  <!-- End locale alternates -->\n', re.S)
 SITEMAP_LOCALES = re.compile(r'  <!-- (?:Seasonal|Campaign) locales -->\n.*?  <!-- End (?:seasonal|campaign) locales -->\n', re.S)
@@ -172,10 +184,14 @@ def render_translation(campaign, anchor, sources, translations):
     if campaign == "my-2026-story":
         question, prompt, action = map(escape, ANNUAL_FEEDBACK[locale])
         subject = quote(f"EverThen 2026 | feedback | {locale}")
+        review_locale = "zh-TW" if market == "tw" else locale
+        review_query = urlencode({"action": "write-review", "l": review_locale})
+        review_link = escape(f"https://apps.apple.com/{market}/app/id6846756552?{review_query}")
         feedback = f'''  <section id="private-feedback">
     <h2>{question}</h2>
     <p>{prompt}</p>
     <p><a href="mailto:support@docmate.me?subject={subject}">{action}</a></p>
+    <p><a href="{review_link}">{escape(ANNUAL_REVIEW_LABELS[locale])}</a></p>
   </section>
 '''
     return f'''<!doctype html>
