@@ -17,6 +17,7 @@ const regionalStorefronts = new Map([
   ["ie", { country: "ie", language: "en-IE" }],
   ["nz", { country: "nz", language: "en-NZ" }],
   ["dz", { country: "dz", language: "fr-FR" }],
+  ["mx", { country: "mx", language: "es-MX" }],
 ]);
 const localizedStoreLanguages = new Map([
   ["us", "en-US"], ["tw", "zh-TW"], ["sg", "zh-Hans"], ["jp", "ja-JP"],
@@ -32,6 +33,7 @@ const marketNames = {
   ie: "Ireland",
   nz: "New Zealand",
   dz: "Algérie (français)",
+  mx: "México (español)",
   tw: "Taiwan",
   sg: "Singapore",
   jp: "Japan",
