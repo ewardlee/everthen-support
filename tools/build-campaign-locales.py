@@ -27,16 +27,16 @@ STILL_IMAGES = {
 }
 # Legacy anchors, SEO languages and App Store markets are separate identifiers.
 LOCALES = {
-    "zh-Hant-TW": ("zh-Hant-TW", "tw", "繁體中文", "相片書與短片示範（無聲）"),
-    "zh-Hans-CN": ("zh-Hans", "sg", "简体中文", "电子相册与短片示例（无声）"),
-    "ja": ("ja", "jp", "日本語", "フォトブックとショート動画の作例（音声なし）"),
-    "ko": ("ko", "kr", "한국어", "포토북과 짧은 영상 예시 (무음)"),
-    "vi": ("vi", "vn", "Tiếng Việt", "Mẫu sách ảnh và phim ngắn (không có tiếng)"),
-    "fr-FR": ("fr-FR", "fr", "Français", "Exemple de livre photo et de film court (sans son)"),
-    "de-DE": ("de-DE", "de", "Deutsch", "Beispiel für ein Fotobuch und einen Kurzfilm (ohne Ton)"),
-    "es-ES": ("es-ES", "es", "Español", "Ejemplo de fotolibro y vídeo corto (sin sonido)"),
-    "it": ("it", "it", "Italiano", "Esempio di fotolibro e breve video (senza audio)"),
-    "pt-BR": ("pt-BR", "br", "Português do Brasil", "Exemplo de álbum de fotos e vídeo curto (sem áudio)"),
+    "zh-Hant-TW": ("zh-Hant-TW", "tw", "繁體中文", "無聲示範：先看家庭相片書，再看海邊日落短片。"),
+    "zh-Hans-CN": ("zh-Hans", "sg", "简体中文", "无声演示：先看家庭电子相册，再看海边日落短片。"),
+    "ja": ("ja", "jp", "日本語", "家族のフォトブックと、海辺の夕暮れを映したショート動画の作例（音声なし）"),
+    "ko": ("ko", "kr", "한국어", "가족 포토북에 이어 바닷가 노을을 담은 짧은 영상이 나옵니다. 소리는 없습니다."),
+    "vi": ("vi", "vn", "Tiếng Việt", "Xem mẫu sách ảnh gia đình, sau đó là phim ngắn về hoàng hôn bên biển. Video không có tiếng."),
+    "fr-FR": ("fr-FR", "fr", "Français", "Un livre photo de famille, puis un court film sur un coucher de soleil au bord de la mer. La vidéo est sans son."),
+    "de-DE": ("de-DE", "de", "Deutsch", "Erst ein Familienfotobuch, dann ein kurzer Film vom Sonnenuntergang am Meer. Das Video ist ohne Ton."),
+    "es-ES": ("es-ES", "es", "Español", "Primero, un fotolibro familiar. Después, un vídeo corto de una puesta de sol junto al mar. La demostración no tiene sonido."),
+    "it": ("it", "it", "Italiano", "Prima un fotolibro di famiglia, poi un breve video di un tramonto sul mare. Il filmato è senza audio."),
+    "pt-BR": ("pt-BR", "br", "Português do Brasil", "Primeiro, um álbum de fotos de família. Depois, um vídeo curto do pôr do sol à beira-mar. A demonstração não tem som."),
 }
 SEARCH_DESCRIPTORS = {
     "zh-Hant-TW": "在 iPhone 製作數碼相片書或回憶短片。",
