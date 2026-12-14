@@ -16,17 +16,26 @@ if (campaignStorefront && primaryStoreLink) {
     br: "Brazil",
   };
   const marketLinks = new Map();
+  const marketSections = new Map();
+  const campaignSource = new URLSearchParams(location.search).get("source");
   const fromGetIndieApps = location.pathname.endsWith("/my-2026-story/")
-    && new URLSearchParams(location.search).get("source") === "get-indie-apps";
+    && campaignSource === "get-indie-apps";
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
     const market = url.pathname.split("/")[1];
     if (!Object.hasOwn(marketNames, market)) continue;
+    const section = link.closest("section[lang][id]");
+    if (section) marketSections.set(market, section);
     if (fromGetIndieApps) {
       url.searchParams.set("ct", "et_2026_getindieapps_" + market);
-      link.href = url.href;
+    } else if (campaignSource === "share") {
+      const campaign = url.searchParams.get("ct");
+      if (campaign?.includes("_web_")) {
+        url.searchParams.set("ct", campaign.replace("_web_", "_share_"));
+      }
     }
+    if (url.href !== link.href) link.href = url.href;
     marketLinks.set(market, url.href);
   }
 
@@ -43,4 +52,42 @@ if (campaignStorefront && primaryStoreLink) {
   setDestination();
   campaignStorefront.addEventListener("change", setDestination);
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
+
+  const sharePanel = document.querySelector("[data-share-panel]");
+  if (sharePanel) {
+    const shareButton = sharePanel.querySelector("button");
+    const shareStatus = sharePanel.querySelector("[role=status]");
+    const manualLink = sharePanel.querySelector("input");
+    const nativeShare = typeof navigator.share === "function";
+    shareButton.textContent = nativeShare ? "Share this page" : "Copy page link";
+    sharePanel.hidden = false;
+
+    shareButton.addEventListener("click", async () => {
+      const canonical = document.querySelector('link[rel="canonical"]');
+      const shareURL = new URL(canonical.href);
+      const sections = [...marketSections.values()];
+      const section = sections.find((item) => "#" + item.id === location.hash)
+        ?? marketSections.get(campaignStorefront.value);
+      if (section) shareURL.hash = section.id;
+      shareURL.searchParams.set("source", "share");
+      const title = section?.querySelector("h2").textContent ?? document.querySelector("h1").textContent;
+      manualLink.hidden = true;
+      shareStatus.textContent = "";
+
+      try {
+        if (nativeShare) {
+          await navigator.share({ title, url: shareURL.href });
+        } else {
+          await navigator.clipboard.writeText(shareURL.href);
+          shareStatus.textContent = "Link copied.";
+        }
+      } catch (error) {
+        if (error.name === "AbortError") return;
+        manualLink.value = shareURL.href;
+        manualLink.hidden = false;
+        manualLink.select();
+        shareStatus.textContent = "Copy the selected link to share it.";
+      }
+    });
+  }
 }
