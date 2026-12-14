@@ -53,12 +53,15 @@ if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.h
 }
 
 const demoStore = document.querySelector("[data-demo-store]");
-if (demoStore) {
+const pressDemoStore = document.querySelector("[data-press-demo-store]");
+const demoDestination = demoStore ?? pressDemoStore;
+if (demoDestination) {
   const fromHome = campaignSource === "home";
   const fromDemoShare = campaignSource === "demo-share";
+  const fromPress = Boolean(pressDemoStore) || campaignSource === "press";
   let market = campaignQuery.get("market");
   let language = campaignQuery.get("lang");
-  if (fromHome || fromDemoShare) {
+  if (fromHome || fromDemoShare || fromPress || !campaignSource) {
     const browserLocale = new Intl.Locale(navigator.language || "en");
     const browserMarket = browserLocale.region?.toLowerCase();
     if (fromHome || !Object.hasOwn(marketNames, market) || market === "ca-fr") {
@@ -66,19 +69,21 @@ if (demoStore) {
       if (market === "ca") language = browserLocale.language === "fr" ? "fr-CA" : "en-CA";
     }
   }
-  const returnURL = new URL(demoAnnualLink.href);
+  const returnURL = demoAnnualLink ? new URL(demoAnnualLink.href) : null;
   if (Object.hasOwn(marketNames, market) && market !== "ca-fr") {
-    const url = new URL(demoStore.href);
+    const url = new URL(demoDestination.href);
     url.pathname = `/${market}/app/id6846756552`;
-    returnURL.searchParams.set("market", market);
+    returnURL?.searchParams.set("market", market);
     const storeLanguage = market === "ca" && language === "fr-CA"
       ? "fr-CA"
       : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
     url.searchParams.set("l", storeLanguage);
     if (market === "ca" && (language === "fr-CA" || language === "en-CA")) {
-      returnURL.searchParams.set("lang", language);
+      returnURL?.searchParams.set("lang", language);
     }
-    const annualChannel = directoryCode ?? (campaignSource === "share" ? "share" : campaignSource === "year-story" ? "web" : null);
+    const annualChannel = demoStore && !fromPress
+      ? (directoryCode ?? (campaignSource === "share" ? "share" : campaignSource === "year-story" ? "web" : null))
+      : null;
     if (annualChannel) {
       url.searchParams.delete("mt");
       url.searchParams.set("ct", `et_2026_${annualChannel}_${market}`);
@@ -92,11 +97,15 @@ if (demoStore) {
       url.searchParams.delete("mt");
       url.searchParams.set("ct", `et_demo_share_${market}`);
     }
-    demoStore.href = url.href;
+    if (fromPress) {
+      const campaignMarket = market === "ca" ? `ca_${storeLanguage === "fr-CA" ? "fr" : "en"}` : market;
+      url.searchParams.set("ct", `et_press_demo_${campaignMarket}`);
+    }
+    demoDestination.href = url.href;
   }
-  if (directoryCode || campaignSource === "share") returnURL.searchParams.set("source", campaignSource);
-  if (fromDemoShare) returnURL.searchParams.set("source", "share");
-  demoAnnualLink.href = returnURL.href;
+  if (directoryCode || campaignSource === "share") returnURL?.searchParams.set("source", campaignSource);
+  if (fromDemoShare) returnURL?.searchParams.set("source", "share");
+  if (demoAnnualLink) demoAnnualLink.href = returnURL.href;
 }
 let getShareSection = () => null;
 
