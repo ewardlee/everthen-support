@@ -1,5 +1,6 @@
 const campaignStorefront = document.querySelector("[data-storefront]");
 const primaryStoreLink = document.querySelector(".intro .store-badge");
+const guideStoreLink = document.querySelector("[data-guide-store]");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
@@ -107,7 +108,7 @@ if (campaignStorefront && primaryStoreLink) {
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
-    if (url.searchParams.has("action")) continue;
+    if (link === guideStoreLink || url.searchParams.has("action")) continue;
     const market = url.pathname.split("/")[1];
     if (!Object.hasOwn(marketNames, market)) continue;
     const section = link.closest("section[lang][id]");
@@ -142,6 +143,11 @@ if (campaignStorefront && primaryStoreLink) {
   const setDestination = () => {
     const downloadHref = marketLinks.get(campaignStorefront.value);
     primaryStoreLink.href = downloadHref;
+    if (guideStoreLink) {
+      const guideURL = new URL(downloadHref);
+      guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
+      guideStoreLink.href = guideURL.href;
+    }
     if (storefrontReviewLink) {
       const reviewURL = new URL(downloadHref);
       const language = reviewURL.searchParams.get("l");
