@@ -46,9 +46,12 @@ if (demoStore) {
       url.searchParams.set("l", language);
       returnURL.searchParams.set("lang", language);
     }
-    if (directoryCode) {
-      url.searchParams.set("ct", `et_2026_${directoryCode}_${market}`);
+    const annualChannel = directoryCode ?? (campaignSource === "share" ? "share" : campaignSource === "year-story" ? "web" : null);
+    if (annualChannel) {
+      url.searchParams.set("ct", `et_2026_${annualChannel}_${market}`);
       url.searchParams.set("ppid", demoStore.dataset.annualPage);
+      const region = regionalStorefronts.get(market);
+      if (region && market !== "ca") url.searchParams.set("l", region.language);
     }
     demoStore.href = url.href;
   }
@@ -134,7 +137,7 @@ if (campaignStorefront && primaryStoreLink) {
       url.searchParams.set("market", market);
       if (market === "ca") url.searchParams.set("lang", region.language);
       else url.searchParams.delete("lang");
-      if (directoryCode || campaignSource === "share") url.searchParams.set("source", campaignSource);
+      url.searchParams.set("source", directoryCode || campaignSource === "share" ? campaignSource : "year-story");
       standaloneDemoLink.href = url.href;
     }
   };
