@@ -145,6 +145,8 @@ if (directoryCode || campaignSource === "share") {
       url.searchParams.set("ct", `et_2026_${directoryCode}_${url.pathname.split("/")[1]}`);
     } else if (campaign?.includes("_locale_")) {
       url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
+      const localizedGuide = document.querySelector("[data-localized-guide-store]");
+      if (localizedGuide) localizedGuide.href = url.href;
     }
     localizedStoreLink.href = url.href;
   }
@@ -196,7 +198,7 @@ if (campaignStorefront && primaryStoreLink) {
     if (previewStoreLink) previewStoreLink.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
-      guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
+      if (campaignSource !== "share") guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
       guideStoreLink.href = guideURL.href;
     }
     if (storefrontReviewLink) {
