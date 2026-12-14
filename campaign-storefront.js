@@ -1,8 +1,10 @@
 const campaignStorefront = document.querySelector("[data-storefront]");
 const primaryStoreLink = document.querySelector(".intro .store-badge");
-const campaignSource = new URLSearchParams(location.search).get("source");
+const campaignQuery = new URLSearchParams(location.search);
+const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
+const regionalStorefronts = new Map([["gb", "en-GB"], ["ca", "en-CA"]]);
 const directoryCode = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
 let getShareSection = () => null;
@@ -29,6 +31,8 @@ if (directoryCode || campaignSource === "share") {
 if (campaignStorefront && primaryStoreLink) {
   const marketNames = {
     us: "United States",
+    gb: "United Kingdom",
+    ca: "Canada",
     tw: "Taiwan",
     sg: "Singapore",
     jp: "Japan",
@@ -42,6 +46,7 @@ if (campaignStorefront && primaryStoreLink) {
   };
   const marketLinks = new Map();
   const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
+  const browserLocale = new Intl.Locale(navigator.language || "en");
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
@@ -62,6 +67,16 @@ if (campaignStorefront && primaryStoreLink) {
     marketLinks.set(market, url.href);
   }
 
+  // These storefronts share the English landing page and its campaign attribution.
+  for (const [market, locale] of regionalStorefronts) {
+    const url = new URL(marketLinks.get("us"));
+    url.pathname = url.pathname.replace(/^\/us\//, `/${market}/`);
+    url.searchParams.set("l", market === "ca" && browserLocale.language === "fr" ? "fr-CA" : locale);
+    const campaign = url.searchParams.get("ct");
+    if (campaign) url.searchParams.set("ct", campaign.replace(/_us$/, `_${market}`));
+    marketLinks.set(market, url.href);
+  }
+
   for (const [market, name] of Object.entries(marketNames)) {
     if (marketLinks.has(market)) campaignStorefront.add(new Option(name, market));
   }
@@ -72,8 +87,10 @@ if (campaignStorefront && primaryStoreLink) {
   };
   const syncLanguageMarket = () => {
     const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
-    const browserMarket = new Intl.Locale(navigator.language).region?.toLowerCase();
-    campaignStorefront.value = linkedMarket ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
+    const sharedMarket = campaignQuery.get("market");
+    const sharedRegion = campaignSource === "share" && regionalStorefronts.has(sharedMarket) ? sharedMarket : undefined;
+    const browserMarket = browserLocale.region?.toLowerCase();
+    campaignStorefront.value = linkedMarket ?? sharedRegion ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
     setDestination();
   };
   syncLanguageMarket();
@@ -101,6 +118,9 @@ if (sharePanel) {
     const section = getShareSection();
     if (section) shareURL.hash = section.id;
     shareURL.searchParams.set("source", "share");
+    if (regionalStorefronts.has(campaignStorefront?.value)) {
+      shareURL.searchParams.set("market", campaignStorefront.value);
+    }
     const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
     manualLink.hidden = true;
     shareStatus.textContent = "";
