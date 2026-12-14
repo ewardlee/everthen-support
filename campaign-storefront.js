@@ -8,7 +8,11 @@ const previewStoreLink = document.querySelector("[data-preview-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
 const demoAnnualLink = document.querySelector("[data-demo-year-story]");
 const storefrontReviewLink = document.querySelector("[data-storefront-review]");
-const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
+const directoryCodes = new Map([
+  ["get-indie-apps", "getindieapps"],
+  ["plinth", "plinth"],
+  ["techtools", "techtools"],
+]);
 const regionalStorefronts = new Map([
   ["au", { country: "au", language: "en-AU" }],
   ["gb", { country: "gb", language: "en-GB" }],
