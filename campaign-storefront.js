@@ -266,7 +266,8 @@ if (sharePanel) {
     const canonical = document.querySelector('link[rel="canonical"]');
     const shareURL = new URL(canonical.href);
     const section = getShareSection();
-    if (section) shareURL.hash = section.id;
+    const shareAnchor = section?.id ?? sharePanel.dataset.shareAnchor;
+    if (shareAnchor) shareURL.hash = shareAnchor;
     shareURL.searchParams.set("source", demoAnnualLink ? "demo-share" : "share");
     if (demoAnnualLink) {
       const demoMarket = new URL(demoAnnualLink.href).searchParams;
