@@ -4,6 +4,7 @@ const guideStoreLink = document.querySelector("[data-guide-store]");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
+const previewStoreLink = document.querySelector("[data-preview-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
 const demoAnnualLink = document.querySelector("[data-demo-year-story]");
 const storefrontReviewLink = document.querySelector("[data-storefront-review]");
@@ -171,6 +172,7 @@ if (campaignStorefront && primaryStoreLink) {
   const setDestination = () => {
     const downloadHref = marketLinks.get(campaignStorefront.value);
     primaryStoreLink.href = downloadHref;
+    if (previewStoreLink) previewStoreLink.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
       guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
@@ -218,6 +220,10 @@ if (campaignStorefront && primaryStoreLink) {
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
 
   getShareSection = () => marketSections.get(campaignStorefront.value);
+}
+
+if (previewStoreLink && localizedStoreLink) {
+  previewStoreLink.href = localizedStoreLink.href;
 }
 
 const sharePanel = document.querySelector("[data-share-panel]");

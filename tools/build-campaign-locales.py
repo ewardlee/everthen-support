@@ -189,19 +189,23 @@ def track_store_link(body, campaign, expected_market):
     return rendered
 
 
-def render_preview(campaign, locale, label, demo):
+def render_preview(campaign, locale, label, demo, body):
     image = STILL_IMAGES.get(campaign)
     if image:
         family_book, sunset = STILL_DESCRIPTIONS[locale]
         alt = family_book if campaign == "my-child-growing-up" else sunset
         return f'    <img class="story-preview" src="../../press/{image}" width="1320" height="2868" alt="{alt}">'
+    preview_action = ""
+    if campaign == "my-2026-story":
+        primary = re.search(r'<a href="([^"]+)" data-localized-store>([^<]+)</a>', body)
+        preview_action = f'\n      <p><a href="{primary[1]}" data-preview-store>{primary[2]}</a></p>'
     return f'''    <figure class="story-preview">
       <video controls playsinline preload="none" poster="../../my-2026-story/preview-poster.jpg" width="886" height="1920" aria-labelledby="preview-caption">
         <source src="../../my-2026-story/app-store-preview.mp4" type="video/mp4">
         <track kind="subtitles" src="../../my-2026-story/subtitles/{locale.lower()}.vtt" srclang="{locale}" label="{escape(label)}">
         <a href="../../my-2026-story/app-store-preview.mp4">{demo}</a>
       </video>
-      <figcaption id="preview-caption">{demo}</figcaption>
+      <figcaption id="preview-caption">{demo}</figcaption>{preview_action}
     </figure>'''
 
 
@@ -240,7 +244,7 @@ def render_translation(campaign, anchor, sources, translations):
     <p><a href="{review_link}">{escape(ANNUAL_REVIEW_LABELS[locale])}</a></p>
   </section>
 '''
-    script_version = "directory-sources" if campaign == "my-2026-story" else "localized-share"
+    script_version = "annual-preview-store" if campaign == "my-2026-story" else "localized-share"
     share_title = title
     share_description = description
     if campaign in SEASONAL_SHARE_COPY:
@@ -280,7 +284,7 @@ def render_translation(campaign, anchor, sources, translations):
       </p>
       <nav><p>{' · '.join(nav)}</p></nav>
     </div>
-{render_preview(campaign, locale, label, demo)}
+{render_preview(campaign, locale, label, demo, body)}
   </div>
 {feedback}  <footer>
     <p>{' · '.join(neighbors)}</p>
