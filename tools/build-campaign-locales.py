@@ -62,6 +62,18 @@ STILL_DESCRIPTIONS = {
     "it": ("Esempio di fotolibro di famiglia in EverThen", "Esempio di video di un tramonto sul mare in EverThen"),
     "pt-BR": ("Exemplo de álbum de fotos de família no EverThen", "Exemplo de vídeo do pôr do sol à beira-mar no EverThen"),
 }
+SHARE_LABELS = {
+    "zh-Hant-TW": ("分享這個頁面", "複製頁面連結", "連結已複製。", "請複製已選取的連結。"),
+    "zh-Hans": ("分享此页", "复制页面链接", "链接已复制。", "请复制选中的链接。"),
+    "ja": ("このページを共有", "ページのリンクをコピー", "リンクをコピーしました。", "選択したリンクをコピーしてください。"),
+    "ko": ("이 페이지 공유", "페이지 링크 복사", "링크를 복사했어요.", "선택된 링크를 복사하세요."),
+    "vi": ("Chia sẻ trang này", "Sao chép liên kết", "Đã sao chép liên kết.", "Hãy sao chép liên kết đã chọn."),
+    "fr-FR": ("Partager cette page", "Copier le lien", "Lien copié.", "Copiez le lien sélectionné."),
+    "de-DE": ("Diese Seite teilen", "Link kopieren", "Link kopiert.", "Kopiere den markierten Link."),
+    "es-ES": ("Compartir esta página", "Copiar el enlace", "Enlace copiado.", "Copia el enlace seleccionado."),
+    "it": ("Condividi questa pagina", "Copia il link", "Link copiato.", "Copia il link selezionato."),
+    "pt-BR": ("Compartilhar esta página", "Copiar o link", "Link copiado.", "Copie o link selecionado."),
+}
 SECTION = re.compile(r'(<section lang="([\w-]+)" id="\2">)(.*?)</section>', re.S)
 ALTERNATES = re.compile(r'  <!-- Locale alternates -->\n.*?  <!-- End locale alternates -->\n', re.S)
 SITEMAP_LOCALES = re.compile(r'  <!-- (?:Seasonal|Campaign) locales -->\n.*?  <!-- End (?:seasonal|campaign) locales -->\n', re.S)
@@ -100,7 +112,7 @@ def track_store_link(body, campaign, expected_market):
         if url.path != expected or params.get("pt") != "129113461" or "ct" not in params:
             raise ValueError(f"Unexpected App Store destination: {url.geturl()}")
         params["ct"] = f"{CAMPAIGNS[campaign]}_{expected_market}"
-        return f'href="{escape(urlunsplit(url._replace(query=urlencode(params))))}"'
+        return f'href="{escape(urlunsplit(url._replace(query=urlencode(params))))}" data-localized-store'
 
     rendered, count = re.subn(r'href="(https://apps\.apple\.com/[^\"]+)"', replace, body)
     if count != 1:
@@ -131,6 +143,7 @@ def render_translation(campaign, anchor, sources, translations):
     description = escape(f"{lead} {SEARCH_DESCRIPTORS[locale]}")
     css = re.search(r"<style>(.*?)</style>", sources[campaign], re.S)[1]
     body = track_store_link(re.sub(r"\s*<h2>.*?</h2>", "", body, count=1).rstrip(), campaign, market)
+    share, copy_link, copied, manual = map(escape, SHARE_LABELS[locale])
     nav = ['<a lang="en" href="../">English</a>']
     nav.extend(
         f'<a lang="{lang}" href="../{lang.lower()}/">{name}</a>'
@@ -170,6 +183,11 @@ def render_translation(campaign, anchor, sources, translations):
         <p>EverThen</p>
         <h1>{title}</h1>
       </header>{body}
+      <p data-share-panel data-copy-label="{copy_link}" data-copied="{copied}" data-manual="{manual}" hidden>
+        <button type="button">{share}</button>
+        <span role="status"></span>
+        <input type="url" aria-label="{copy_link}" readonly hidden>
+      </p>
       <nav><p>{' · '.join(nav)}</p></nav>
     </div>
 {render_preview(campaign, locale, demo)}
@@ -179,6 +197,7 @@ def render_translation(campaign, anchor, sources, translations):
     <p><small><a href="../../">EverThen</a></small></p>
   </footer>
 </main>
+<script src="../../campaign-storefront.js?v=localized-share"></script>
 </body>
 </html>
 '''

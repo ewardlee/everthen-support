@@ -1,5 +1,17 @@
 const campaignStorefront = document.querySelector("[data-storefront]");
 const primaryStoreLink = document.querySelector(".intro .store-badge");
+const campaignSource = new URLSearchParams(location.search).get("source");
+const localizedStoreLink = document.querySelector("[data-localized-store]");
+let getShareSection = () => null;
+
+if (localizedStoreLink && campaignSource === "share") {
+  const url = new URL(localizedStoreLink.href);
+  const campaign = url.searchParams.get("ct");
+  if (campaign?.includes("_locale_")) {
+    url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
+    localizedStoreLink.href = url.href;
+  }
+}
 
 if (campaignStorefront && primaryStoreLink) {
   const marketNames = {
@@ -17,7 +29,6 @@ if (campaignStorefront && primaryStoreLink) {
   };
   const marketLinks = new Map();
   const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
-  const campaignSource = new URLSearchParams(location.search).get("source");
   const fromGetIndieApps = location.pathname.endsWith("/my-2026-story/")
     && campaignSource === "get-indie-apps";
 
@@ -58,39 +69,43 @@ if (campaignStorefront && primaryStoreLink) {
   window.addEventListener("hashchange", syncLanguageMarket);
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
 
-  const sharePanel = document.querySelector("[data-share-panel]");
-  if (sharePanel) {
-    const shareButton = sharePanel.querySelector("button");
-    const shareStatus = sharePanel.querySelector("[role=status]");
-    const manualLink = sharePanel.querySelector("input");
-    const nativeShare = typeof navigator.share === "function";
-    shareButton.textContent = nativeShare ? "Share this page" : "Copy page link";
-    sharePanel.hidden = false;
+  getShareSection = () => marketSections.get(campaignStorefront.value);
+}
 
-    shareButton.addEventListener("click", async () => {
-      const canonical = document.querySelector('link[rel="canonical"]');
-      const shareURL = new URL(canonical.href);
-      const section = marketSections.get(campaignStorefront.value);
-      if (section) shareURL.hash = section.id;
-      shareURL.searchParams.set("source", "share");
-      const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
-      manualLink.hidden = true;
-      shareStatus.textContent = "";
-
-      try {
-        if (nativeShare) {
-          await navigator.share({ title, url: shareURL.href });
-        } else {
-          await navigator.clipboard.writeText(shareURL.href);
-          shareStatus.textContent = "Link copied.";
-        }
-      } catch (error) {
-        if (error.name === "AbortError") return;
-        manualLink.value = shareURL.href;
-        manualLink.hidden = false;
-        manualLink.select();
-        shareStatus.textContent = "Copy the selected link to share it.";
-      }
-    });
+const sharePanel = document.querySelector("[data-share-panel]");
+if (sharePanel) {
+  const shareButton = sharePanel.querySelector("button");
+  const shareStatus = sharePanel.querySelector("[role=status]");
+  const manualLink = sharePanel.querySelector("input");
+  const nativeShare = typeof navigator.share === "function";
+  if (!nativeShare) {
+    shareButton.textContent = sharePanel.dataset.copyLabel ?? "Copy page link";
   }
+  sharePanel.hidden = false;
+
+  shareButton.addEventListener("click", async () => {
+    const canonical = document.querySelector('link[rel="canonical"]');
+    const shareURL = new URL(canonical.href);
+    const section = getShareSection();
+    if (section) shareURL.hash = section.id;
+    shareURL.searchParams.set("source", "share");
+    const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
+    manualLink.hidden = true;
+    shareStatus.textContent = "";
+
+    try {
+      if (nativeShare) {
+        await navigator.share({ title, url: shareURL.href });
+      } else {
+        await navigator.clipboard.writeText(shareURL.href);
+        shareStatus.textContent = sharePanel.dataset.copied ?? "Link copied.";
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      manualLink.value = shareURL.href;
+      manualLink.hidden = false;
+      manualLink.select();
+      shareStatus.textContent = sharePanel.dataset.manual ?? "Copy the selected link to share it.";
+    }
+  });
 }
