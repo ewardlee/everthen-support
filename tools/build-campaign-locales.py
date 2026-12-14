@@ -194,6 +194,7 @@ def render_translation(campaign, anchor, sources, translations):
     <p><a href="{review_link}">{escape(ANNUAL_REVIEW_LABELS[locale])}</a></p>
   </section>
 '''
+    script_version = "directory-sources" if campaign == "my-2026-story" else "localized-share"
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -235,7 +236,7 @@ def render_translation(campaign, anchor, sources, translations):
     <p><small><a href="../../">EverThen</a></small></p>
   </footer>
 </main>
-<script src="../../campaign-storefront.js?v=localized-share"></script>
+<script src="../../campaign-storefront.js?v={script_version}"></script>
 </body>
 </html>
 '''

@@ -2,11 +2,12 @@ const campaignStorefront = document.querySelector("[data-storefront]");
 const primaryStoreLink = document.querySelector(".intro .store-badge");
 const campaignSource = new URLSearchParams(location.search).get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
-const fromGetIndieApps = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
-  && campaignSource === "get-indie-apps";
+const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
+const directoryCode = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
+  ? directoryCodes.get(campaignSource) : undefined;
 let getShareSection = () => null;
 
-if (fromGetIndieApps || campaignSource === "share") {
+if (directoryCode || campaignSource === "share") {
   for (const link of document.querySelectorAll("main nav a[lang], main section[lang][id] > h2 > a")) {
     const url = new URL(link.href);
     url.searchParams.set("source", campaignSource);
@@ -16,8 +17,8 @@ if (fromGetIndieApps || campaignSource === "share") {
   if (localizedStoreLink) {
     const url = new URL(localizedStoreLink.href);
     const campaign = url.searchParams.get("ct");
-    if (fromGetIndieApps) {
-      url.searchParams.set("ct", "et_2026_getindieapps_" + url.pathname.split("/")[1]);
+    if (directoryCode) {
+      url.searchParams.set("ct", `et_2026_${directoryCode}_${url.pathname.split("/")[1]}`);
     } else if (campaign?.includes("_locale_")) {
       url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
     }
@@ -49,8 +50,8 @@ if (campaignStorefront && primaryStoreLink) {
     if (!Object.hasOwn(marketNames, market)) continue;
     const section = link.closest("section[lang][id]");
     if (section) marketSections.set(market, section);
-    if (fromGetIndieApps) {
-      url.searchParams.set("ct", "et_2026_getindieapps_" + market);
+    if (directoryCode) {
+      url.searchParams.set("ct", `et_2026_${directoryCode}_${market}`);
     } else if (campaignSource === "share") {
       const campaign = url.searchParams.get("ct");
       if (campaign?.includes("_web_")) {
