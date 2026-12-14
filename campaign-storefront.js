@@ -4,6 +4,7 @@ const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
+const storefrontReviewLink = document.querySelector("[data-storefront-review]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
 const regionalStorefronts = new Map([
   ["au", { country: "au", language: "en-AU" }],
@@ -116,7 +117,16 @@ if (campaignStorefront && primaryStoreLink) {
 
   // A localized campaign link takes precedence over the browser's default region.
   const setDestination = () => {
-    primaryStoreLink.href = marketLinks.get(campaignStorefront.value);
+    const downloadHref = marketLinks.get(campaignStorefront.value);
+    primaryStoreLink.href = downloadHref;
+    if (storefrontReviewLink) {
+      const reviewURL = new URL(downloadHref);
+      const language = reviewURL.searchParams.get("l");
+      reviewURL.search = "";
+      reviewURL.searchParams.set("action", "write-review");
+      if (language) reviewURL.searchParams.set("l", language);
+      storefrontReviewLink.href = reviewURL.href;
+    }
     if (standaloneDemoLink) {
       const url = new URL(standaloneDemoLink.href);
       const region = regionalStorefronts.get(campaignStorefront.value);
