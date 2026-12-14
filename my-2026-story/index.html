@@ -111,5 +111,15 @@
     <p><small><a href="../">EverThen support and privacy</a></small></p>
   </footer>
 </main>
+<script>
+  if (new URLSearchParams(window.location.search).get("source") === "get-indie-apps") {
+    for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
+      const store = new URL(link.href);
+      const market = store.pathname.split("/")[1];
+      store.searchParams.set("ct", "et_2026_getindieapps_" + market);
+      link.href = store.href;
+    }
+  }
+</script>
 </body>
 </html>
