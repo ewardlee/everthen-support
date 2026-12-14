@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://ewardlee.github.io/everthen-support/</loc>
   </url>
@@ -8,6 +9,13 @@
   </url>
   <url>
     <loc>https://ewardlee.github.io/everthen-support/demo/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://ewardlee.github.io/everthen-support/my-2026-story/preview-poster.jpg</video:thumbnail_loc>
+      <video:title>EverThen photo book and film demo</video:title>
+      <video:description>See a family picnic as a digital photo book and a beach sunset as a short film in EverThen for iPhone. The demonstration is silent.</video:description>
+      <video:content_loc>https://ewardlee.github.io/everthen-support/my-2026-story/app-store-preview.mp4</video:content_loc>
+      <video:publication_date>2026-12-14T03:01:00Z</video:publication_date>
+    </video:video>
   </url>
   <url>
     <loc>https://ewardlee.github.io/everthen-support/christmas-memories/</loc>
