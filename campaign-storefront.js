@@ -147,9 +147,9 @@ if (directoryCode || campaignSource === "share") {
       url.searchParams.set("ct", `et_2026_${directoryCode}_${url.pathname.split("/")[1]}`);
     } else if (campaign?.includes("_locale_")) {
       url.searchParams.set("ct", campaign.replace("_locale_", "_localshare_"));
-      const localizedGuide = document.querySelector("[data-localized-guide-store]");
-      if (localizedGuide) localizedGuide.href = url.href;
     }
+    const localizedGuide = document.querySelector("[data-localized-guide-store]");
+    if (localizedGuide && url.href !== localizedStoreLink.href) localizedGuide.href = url.href;
     localizedStoreLink.href = url.href;
   }
 }
