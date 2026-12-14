@@ -54,8 +54,15 @@ if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.h
 const demoStore = document.querySelector("[data-demo-store]");
 if (demoStore) {
   const annualLink = document.querySelector("[data-demo-year-story]");
-  const market = campaignQuery.get("market");
-  const language = campaignQuery.get("lang");
+  const fromHome = campaignSource === "home";
+  let market = campaignQuery.get("market");
+  let language = campaignQuery.get("lang");
+  if (fromHome) {
+    const browserLocale = new Intl.Locale(navigator.language || "en");
+    const browserMarket = browserLocale.region?.toLowerCase();
+    market = Object.hasOwn(marketNames, browserMarket) ? browserMarket : "us";
+    if (market === "ca") language = browserLocale.language === "fr" ? "fr-CA" : "en-CA";
+  }
   const returnURL = new URL(annualLink.href);
   if (Object.hasOwn(marketNames, market) && market !== "ca-fr") {
     const url = new URL(demoStore.href);
@@ -73,6 +80,10 @@ if (demoStore) {
       url.searchParams.delete("mt");
       url.searchParams.set("ct", `et_2026_${annualChannel}_${market}`);
       url.searchParams.set("ppid", demoStore.dataset.annualPage);
+    }
+    if (fromHome) {
+      url.searchParams.delete("mt");
+      url.searchParams.set("ct", "et_home_demo_web");
     }
     demoStore.href = url.href;
   }
