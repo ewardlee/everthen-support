@@ -4,7 +4,7 @@
 from html import escape, unescape
 from pathlib import Path
 import re
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -73,6 +73,18 @@ SHARE_LABELS = {
     "es-ES": ("Compartir esta página", "Copiar el enlace", "Enlace copiado.", "Copia el enlace seleccionado."),
     "it": ("Condividi questa pagina", "Copia il link", "Link copiato.", "Copia il link selezionato."),
     "pt-BR": ("Compartilhar esta página", "Copiar o link", "Link copiado.", "Copie o link selecionado."),
+}
+ANNUAL_FEEDBACK = {
+    "zh-Hant-TW": ("哪個版本你會想留下？", "試過後，歡迎來信告訴我們你會留相片書還是短片。用一兩句話就好，照片留在自己的手機上。", "私下回饋"),
+    "zh-Hans": ("你更想留下哪一种？", "试过后，欢迎来信告诉我们你会留下电子相册还是短片。写一两句就好，照片可以留在自己的手机上。", "发送私下反馈"),
+    "ja": ("残しておきたいのは、どちらですか？", "試したあと、フォトブックと短い動画のどちらを残したいか教えてください。ひと言で十分です。写真は送らなくて大丈夫です。", "メールで感想を送る"),
+    "ko": ("어느 쪽을 간직하고 싶으세요?", "써 보신 뒤 포토북과 짧은 영상 중 무엇을 간직하고 싶은지 알려 주세요. 한두 문장이면 충분해요. 사진은 보내지 않으셔도 됩니다.", "이메일로 의견 보내기"),
+    "vi": ("Bạn muốn giữ lại bản nào?", "Sau khi thử, hãy cho chúng tôi biết bạn muốn giữ sách ảnh hay phim ngắn. Chỉ cần một hai câu. Bạn có thể giữ ảnh trên điện thoại của mình.", "Gửi góp ý qua email"),
+    "fr-FR": ("Quelle version garderiez-vous ?", "Après l’essai, dites-nous en une ou deux phrases si vous garderiez le livre photo ou le film court. Vos photos peuvent rester sur votre iPhone.", "Donner mon avis par e-mail"),
+    "de-DE": ("Welche Version würdest du aufheben?", "Sag uns nach dem Ausprobieren in ein oder zwei Sätzen, ob du das Fotobuch oder den Kurzfilm behalten würdest. Deine Fotos können auf deinem iPhone bleiben.", "Feedback per E-Mail senden"),
+    "es-ES": ("¿Con qué versión te quedarías?", "Después de probarlo, cuéntanos en una o dos frases si te quedarías con el fotolibro o el vídeo corto. Puedes guardar las fotos en tu iPhone.", "Enviar mi opinión por correo"),
+    "it": ("Quale versione conserveresti?", "Dopo aver provato, dicci in una o due frasi se conserveresti il fotolibro o il breve video. Le foto possono restare sul tuo iPhone.", "Invia un commento via email"),
+    "pt-BR": ("Qual versão você guardaria?", "Depois de experimentar, conte em uma ou duas frases se você guardaria o álbum de fotos ou o filme curto. Suas fotos podem ficar no seu iPhone.", "Enviar minha opinião por e-mail"),
 }
 SECTION = re.compile(r'(<section lang="([\w-]+)" id="\2">)(.*?)</section>', re.S)
 ALTERNATES = re.compile(r'  <!-- Locale alternates -->\n.*?  <!-- End locale alternates -->\n', re.S)
@@ -156,6 +168,16 @@ def render_translation(campaign, anchor, sources, translations):
             continue
         other_title = re.search(r"<h2>(.*?)</h2>", translations[other][anchor])[1]
         neighbors.append(f'<a href="../../{other}/{locale.lower()}/">{other_title}</a>')
+    feedback = ""
+    if campaign == "my-2026-story":
+        question, prompt, action = map(escape, ANNUAL_FEEDBACK[locale])
+        subject = quote(f"EverThen 2026 | feedback | {locale}")
+        feedback = f'''  <section id="private-feedback">
+    <h2>{question}</h2>
+    <p>{prompt}</p>
+    <p><a href="mailto:support@docmate.me?subject={subject}">{action}</a></p>
+  </section>
+'''
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -192,7 +214,7 @@ def render_translation(campaign, anchor, sources, translations):
     </div>
 {render_preview(campaign, locale, demo)}
   </div>
-  <footer>
+{feedback}  <footer>
     <p>{' · '.join(neighbors)}</p>
     <p><small><a href="../../">EverThen</a></small></p>
   </footer>
