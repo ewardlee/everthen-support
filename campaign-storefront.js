@@ -36,6 +36,14 @@ const marketNames = {
 const directoryCode = /(?:^|\/)(?:my-2026-story|demo)(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
 
+if (campaignSource === "facebook") {
+  for (const link of document.querySelectorAll("a[data-facebook-campaign]")) {
+    const url = new URL(link.href);
+    url.searchParams.set("ct", link.dataset.facebookCampaign);
+    link.href = url.href;
+  }
+}
+
 const demoStore = document.querySelector("[data-demo-store]");
 if (demoStore) {
   const annualLink = document.querySelector("[data-demo-year-story]");
