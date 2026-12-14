@@ -4,7 +4,11 @@ const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const directoryCodes = new Map([["get-indie-apps", "getindieapps"], ["plinth", "plinth"]]);
-const regionalStorefronts = new Map([["gb", "en-GB"], ["ca", "en-CA"]]);
+const regionalStorefronts = new Map([
+  ["gb", { country: "gb", language: "en-GB" }],
+  ["ca", { country: "ca", language: "en-CA" }],
+  ["ca-fr", { country: "ca", language: "fr-CA" }],
+]);
 const directoryCode = /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname)
   ? directoryCodes.get(campaignSource) : undefined;
 let getShareSection = () => null;
@@ -32,7 +36,8 @@ if (campaignStorefront && primaryStoreLink) {
   const marketNames = {
     us: "United States",
     gb: "United Kingdom",
-    ca: "Canada",
+    ca: "Canada (English)",
+    "ca-fr": "Canada (français)",
     tw: "Taiwan",
     sg: "Singapore",
     jp: "Japan",
@@ -47,6 +52,7 @@ if (campaignStorefront && primaryStoreLink) {
   const marketLinks = new Map();
   const marketSections = new Map([["us", primaryStoreLink.closest(".intro")]]);
   const browserLocale = new Intl.Locale(navigator.language || "en");
+  const defaultCanadianMarket = browserLocale.language === "fr" ? "ca-fr" : "ca";
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
@@ -68,12 +74,12 @@ if (campaignStorefront && primaryStoreLink) {
   }
 
   // These storefronts share the English landing page and its campaign attribution.
-  for (const [market, locale] of regionalStorefronts) {
+  for (const [market, { country, language }] of regionalStorefronts) {
     const url = new URL(marketLinks.get("us"));
-    url.pathname = url.pathname.replace(/^\/us\//, `/${market}/`);
-    url.searchParams.set("l", market === "ca" && browserLocale.language === "fr" ? "fr-CA" : locale);
+    url.pathname = url.pathname.replace(/^\/us\//, `/${country}/`);
+    url.searchParams.set("l", language);
     const campaign = url.searchParams.get("ct");
-    if (campaign) url.searchParams.set("ct", campaign.replace(/_us$/, `_${market}`));
+    if (campaign) url.searchParams.set("ct", campaign.replace(/_us$/, `_${country}`));
     marketLinks.set(market, url.href);
   }
 
@@ -85,12 +91,22 @@ if (campaignStorefront && primaryStoreLink) {
   const setDestination = () => {
     primaryStoreLink.href = marketLinks.get(campaignStorefront.value);
   };
+  const getSharedMarket = () => {
+    if (campaignSource !== "share") return;
+    const market = campaignQuery.get("market");
+    if (market === "gb") return market;
+    if (market === "ca") {
+      const language = campaignQuery.get("lang");
+      if (language === "fr-CA") return "ca-fr";
+      if (language === "en-CA") return "ca";
+      return defaultCanadianMarket;
+    }
+  };
   const syncLanguageMarket = () => {
     const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
-    const sharedMarket = campaignQuery.get("market");
-    const sharedRegion = campaignSource === "share" && regionalStorefronts.has(sharedMarket) ? sharedMarket : undefined;
     const browserMarket = browserLocale.region?.toLowerCase();
-    campaignStorefront.value = linkedMarket ?? sharedRegion ?? (marketLinks.has(browserMarket) ? browserMarket : "us");
+    const defaultMarket = browserMarket === "ca" ? defaultCanadianMarket : browserMarket;
+    campaignStorefront.value = linkedMarket ?? getSharedMarket() ?? (marketLinks.has(defaultMarket) ? defaultMarket : "us");
     setDestination();
   };
   syncLanguageMarket();
@@ -118,8 +134,10 @@ if (sharePanel) {
     const section = getShareSection();
     if (section) shareURL.hash = section.id;
     shareURL.searchParams.set("source", "share");
-    if (regionalStorefronts.has(campaignStorefront?.value)) {
-      shareURL.searchParams.set("market", campaignStorefront.value);
+    const region = regionalStorefronts.get(campaignStorefront?.value);
+    if (region) {
+      shareURL.searchParams.set("market", region.country);
+      if (region.country === "ca") shareURL.searchParams.set("lang", region.language);
     }
     const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
     manualLink.hidden = true;
