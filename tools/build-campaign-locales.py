@@ -5,6 +5,7 @@ from html import escape, unescape
 from pathlib import Path
 import re
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -266,7 +267,10 @@ def main():
     original = SITEMAP_LOCALES.sub("", sitemap.read_text())
     urls = [absolute_url(campaign, info[0]) for campaign in CAMPAIGNS for info in LOCALES.values()]
     block = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
-    sitemap.write_text(original.replace("</urlset>", f"  <!-- Campaign locales -->\n{block}\n  <!-- End campaign locales -->\n</urlset>"))
+    sitemap_xml = original.replace("</urlset>", f"  <!-- Campaign locales -->\n{block}\n  <!-- End campaign locales -->\n</urlset>")
+    sitemap.write_text(sitemap_xml, encoding="utf-8")
+    sitemap_urls = ElementTree.fromstring(sitemap_xml).iterfind("{*}url/{*}loc")
+    (ROOT / "sitemap.txt").write_text("".join(f"{location.text}\n" for location in sitemap_urls), encoding="utf-8")
 
 
 if __name__ == "__main__":
