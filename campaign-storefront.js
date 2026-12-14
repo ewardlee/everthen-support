@@ -48,6 +48,7 @@ if (demoStore) {
     }
     const annualChannel = directoryCode ?? (campaignSource === "share" ? "share" : campaignSource === "year-story" ? "web" : null);
     if (annualChannel) {
+      url.searchParams.delete("mt");
       url.searchParams.set("ct", `et_2026_${annualChannel}_${market}`);
       url.searchParams.set("ppid", demoStore.dataset.annualPage);
       const region = regionalStorefronts.get(market);
