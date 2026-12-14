@@ -14,6 +14,11 @@ const regionalStorefronts = new Map([
   ["ie", { country: "ie", language: "en-IE" }],
   ["nz", { country: "nz", language: "en-NZ" }],
 ]);
+const localizedStoreLanguages = new Map([
+  ["us", "en-US"], ["tw", "zh-TW"], ["sg", "zh-Hans"], ["jp", "ja-JP"],
+  ["kr", "ko-KR"], ["vn", "vi-VN"], ["fr", "fr-FR"], ["de", "de-DE"],
+  ["es", "es-ES"], ["it", "it-IT"], ["br", "pt-BR"],
+]);
 const marketNames = {
   us: "United States",
   gb: "United Kingdom",
@@ -55,8 +60,11 @@ if (demoStore) {
     const url = new URL(demoStore.href);
     url.pathname = `/${market}/app/id6846756552`;
     returnURL.searchParams.set("market", market);
+    const storeLanguage = market === "ca" && language === "fr-CA"
+      ? "fr-CA"
+      : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
+    url.searchParams.set("l", storeLanguage);
     if (market === "ca" && (language === "fr-CA" || language === "en-CA")) {
-      url.searchParams.set("l", language);
       returnURL.searchParams.set("lang", language);
     }
     const annualChannel = directoryCode ?? (campaignSource === "share" ? "share" : campaignSource === "year-story" ? "web" : null);
@@ -64,8 +72,6 @@ if (demoStore) {
       url.searchParams.delete("mt");
       url.searchParams.set("ct", `et_2026_${annualChannel}_${market}`);
       url.searchParams.set("ppid", demoStore.dataset.annualPage);
-      const region = regionalStorefronts.get(market);
-      if (region && market !== "ca") url.searchParams.set("l", region.language);
     }
     demoStore.href = url.href;
   }
