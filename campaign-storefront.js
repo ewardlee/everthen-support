@@ -112,6 +112,12 @@ if (homeStoreLinks.length) {
     demoURL.searchParams.set("source", campaignSource);
     demoLink.href = demoURL.href;
   }
+  if (campaignSource === "demo-export") {
+    const priceLink = document.querySelector("[data-home-price]");
+    const url = new URL(priceLink.href);
+    url.searchParams.set("ct", "et_demo_export_formats");
+    priceLink.href = url.href;
+  }
 }
 
 // Facebook preview cards can drop the custom source but keep Facebook's click parameter.
@@ -131,6 +137,12 @@ const demoStore = document.querySelector("[data-demo-store]");
 const pressDemoStore = document.querySelector("[data-press-demo-store]");
 const demoDestination = demoStore ?? pressDemoStore;
 if (demoDestination) {
+  const exportsLink = document.querySelector("[data-demo-exports]");
+  if (exportsLink && facebookProfileVisit) {
+    const url = new URL(exportsLink.href);
+    url.searchParams.set("source", campaignSource);
+    exportsLink.href = url.href;
+  }
   const fromHome = campaignSource === "home" || facebookProfileVisit;
   const fromDemoShare = campaignSource === "demo-share";
   const fromPress = Boolean(pressDemoStore) || campaignSource === "press";
