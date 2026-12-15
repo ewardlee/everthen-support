@@ -92,7 +92,8 @@ if (homeStoreLink) {
 }
 
 // Facebook preview cards can drop the custom source but keep Facebook's click parameter.
-if (campaignSource === "facebook" || (campaignSource === null && campaignQuery.has("fbclid"))) {
+const facebookCampaignVisit = campaignSource === "facebook" || (campaignSource === null && campaignQuery.has("fbclid"));
+if (facebookCampaignVisit) {
   for (const link of document.querySelectorAll("a[data-facebook-campaign]")) {
     const url = new URL(link.href);
     url.searchParams.set("ct", link.dataset.facebookCampaign);
@@ -238,7 +239,8 @@ if (campaignStorefront && primaryStoreLink) {
     if (previewStoreLink) previewStoreLink.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
-      if (campaignSource !== "share" && !annualPressVisit) {
+      if (campaignSource !== "share" && !annualPressVisit &&
+          !(facebookCampaignVisit && guideStoreLink.dataset.facebookCampaign)) {
         guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
       }
       guideStoreLink.href = guideURL.href;
