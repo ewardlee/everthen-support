@@ -15,19 +15,39 @@
   <meta property="og:image:alt" content="EverThen app icon">
   <meta name="twitter:card" content="summary">
   <style>body{font:17px/1.65 system-ui;color:#33291f;background:#faf5eb;margin:0}main{max-width:720px;margin:auto;padding:40px 24px}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:48px;margin-bottom:0}h2{border-bottom:1px solid #d5c5ab;padding-bottom:8px}a{color:#815b2d}small{color:#6e6255}
+    .intro{display:grid;gap:24px;align-items:center}
+    .intro h1{margin:0;line-height:1.1}
+    .intro p{margin:12px 0}
+    .intro-actions{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:16px}
+    .intro-actions a{display:inline-flex;align-items:center;min-height:44px}
+    .intro-preview{margin:0;justify-self:center}
+    .intro-preview img{display:block;width:min(180px,100%);height:auto;margin:auto}
+    .intro-preview figcaption{font-size:14px;color:#6e6255;text-align:center;margin-top:6px}
+    @media (min-width:620px){.intro{grid-template-columns:minmax(0,1fr) 195px}}
     .seasonal-links summary{cursor:pointer}
     .seasonal-links ul{list-style:none;margin:8px 0 0;padding:0}
     .seasonal-links li{display:flex;flex-wrap:wrap;column-gap:12px;border-bottom:1px solid #d5c5ab}
     .seasonal-links a{display:inline-flex;align-items:center;min-height:44px}
   </style>
 </head>
-<main><h1>EverThen</h1>
-<p>Turn your journey into a story worth keeping.</p>
-<p>Make a digital photo book or a short film on iPhone.</p>
-<p><strong>Free preview.</strong> Create one story with up to five photos. Try two templates and one soundtrack, and view your story in the app.</p>
+<main>
+<header class="intro">
+  <div>
+    <h1>EverThen</h1>
+    <p>Turn your journey into a story worth keeping.</p>
+    <p>Pick five photos from a day you want to remember. Create and preview your first digital photo book or short film for free on iPhone.</p>
+    <div class="intro-actions">
+      <a href="https://apps.apple.com/app/id6846756552?pt=129113461&amp;ct=et_everthen_web_home" data-home-store><img src="./my-2026-story/download-on-the-app-store.svg" width="120" height="40" alt="Download EverThen on the App Store"></a>
+      <a href="./demo/?source=home" data-home-demo>Watch the 23-second demo</a>
+    </div>
+  </div>
+  <figure class="intro-preview">
+    <img src="./my-2026-story/preview-poster.jpg" width="446" height="966" alt="EverThen story preview with a family picnic photo book on iPhone">
+    <figcaption>Photo book preview in EverThen</figcaption>
+  </figure>
+</header>
+<p><strong>Free preview.</strong> Try two templates and one soundtrack.</p>
 <p><strong>Lifetime Pro.</strong> One purchase unlocks more stories, all templates and soundtracks, and sharing and export as PDF photo books, 1080p films or comparison cards. No subscription.</p>
-<p><a href="https://apps.apple.com/app/id6846756552?pt=129113461&amp;ct=et_everthen_web_home" data-home-store><img src="./my-2026-story/download-on-the-app-store.svg" width="120" height="40" alt="Download EverThen on the App Store"></a></p>
-<p><a href="./demo/?source=home" data-home-demo>Watch the 23-second demo</a></p>
 <p><a href="./christmas-memories/">Christmas Memories</a> · <a href="./my-2026-story/">My 2026 Story</a> · <a href="./new-year-new-stories/">New Year, New Stories</a> · <a href="./travel-memories/">Travel Memories</a> · <a href="./our-love-story/">Our Love Story</a> · <a href="./my-child-growing-up/">My Child Growing Up</a> · <a href="./press/">Press Kit</a></p>
 <nav class="seasonal-links" aria-label="Holiday and year-end stories by language">
 <details>
