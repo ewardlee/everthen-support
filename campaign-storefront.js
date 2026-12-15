@@ -87,13 +87,17 @@ if (facebookProfileVisit && (homeStoreLinks.length || facebookProfileSeasonCode)
 }
 if (homeStoreLinks.length) {
   const browserLocale = new Intl.Locale(navigator.language || "en");
-  const market = browserLocale.region?.toLowerCase();
-  const marketLocale = market === "ca" && browserLocale.language === "fr"
+  const requestedMarket = campaignQuery.get("market");
+  const useRequestedMarket = (campaignSource === "demo-export" || facebookProfileVisit) &&
+    Object.hasOwn(marketNames, requestedMarket) && requestedMarket !== "ca-fr";
+  const market = useRequestedMarket ? requestedMarket : browserLocale.region?.toLowerCase();
+  const canadianFrench = useRequestedMarket ? campaignQuery.get("lang") === "fr-CA" : browserLocale.language === "fr";
+  const marketLocale = market === "ca" && canadianFrench
     ? "fr-CA"
     : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
 
   if (marketLocale) {
-    const useMarketLanguage = browserLocale.language === new Intl.Locale(marketLocale).language;
+    const useMarketLanguage = useRequestedMarket || browserLocale.language === new Intl.Locale(marketLocale).language;
     for (const link of document.querySelectorAll("[data-home-store], [data-home-review]")) {
       const url = new URL(link.href);
       url.pathname = `/${market}/app/id6846756552`;
@@ -138,11 +142,6 @@ const pressDemoStore = document.querySelector("[data-press-demo-store]");
 const demoDestination = demoStore ?? pressDemoStore;
 if (demoDestination) {
   const exportsLink = document.querySelector("[data-demo-exports]");
-  if (exportsLink && facebookProfileVisit) {
-    const url = new URL(exportsLink.href);
-    url.searchParams.set("source", campaignSource);
-    exportsLink.href = url.href;
-  }
   const fromHome = campaignSource === "home" || facebookProfileVisit;
   const fromDemoShare = campaignSource === "demo-share";
   const fromPress = Boolean(pressDemoStore) || campaignSource === "press";
@@ -165,6 +164,13 @@ if (demoDestination) {
       ? "fr-CA"
       : regionalStorefronts.get(market)?.language ?? localizedStoreLanguages.get(market);
     url.searchParams.set("l", storeLanguage);
+    if (exportsLink) {
+      const formatsURL = new URL(exportsLink.href);
+      formatsURL.searchParams.set("market", market);
+      if (market === "ca") formatsURL.searchParams.set("lang", storeLanguage);
+      if (facebookProfileVisit) formatsURL.searchParams.set("source", campaignSource);
+      exportsLink.href = formatsURL.href;
+    }
     if (market === "ca" && (language === "fr-CA" || language === "en-CA")) {
       returnURL?.searchParams.set("lang", language);
     }
