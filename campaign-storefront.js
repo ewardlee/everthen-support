@@ -148,11 +148,17 @@ if (demoDestination) {
     }
     if (fromPress) {
       const campaignMarket = market === "ca" ? `ca_${storeLanguage === "fr-CA" ? "fr" : "en"}` : market;
-      url.searchParams.set("ct", `et_press_demo_${campaignMarket}`);
+      const referrerHost = document.referrer ? new URL(document.referrer).hostname : "";
+      const fromIApp4Me = pressDemoStore && !campaignSource && !facebookCampaignVisit &&
+        (referrerHost === "iapp4me.com" || referrerHost === "www.iapp4me.com");
+      const referralCode = fromIApp4Me ? `et_iapp4me_press_${campaignMarket}` : null;
+      url.searchParams.set("ct", referralCode ?? `et_press_demo_${campaignMarket}`);
+      const pressBadge = document.querySelector("[data-press-store-badge]");
+      if (referralCode && pressBadge) pressBadge.href = url.href;
       const exerciseStore = document.querySelector("[data-press-exercise-store]");
       if (exerciseStore) {
         const exerciseURL = new URL(url);
-        exerciseURL.searchParams.set("ct", `et_press_exercise_${campaignMarket}`);
+        exerciseURL.searchParams.set("ct", referralCode ?? `et_press_exercise_${campaignMarket}`);
         exerciseStore.href = exerciseURL.href;
       }
     }
