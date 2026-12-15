@@ -4,6 +4,14 @@ const guideStoreLink = document.querySelector("[data-guide-store]");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
 const facebookProfileVisit = campaignSource === "facebook-page";
+const facebookProfileSeasonCodes = new Map([
+  ["christmas-memories", "et_fb_profile_christmas"],
+  ["my-2026-story", "et_fb_profile_2026"],
+  ["new-year-new-stories", "et_fb_profile_newyear"],
+]);
+const facebookProfileSeasonCode = facebookProfileVisit
+  ? facebookProfileSeasonCodes.get(location.pathname.split("/").find(part => facebookProfileSeasonCodes.has(part)))
+  : undefined;
 const annualPressVisit = campaignSource === "press" && /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname);
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const previewStoreLinks = document.querySelectorAll("[data-preview-store]");
@@ -64,6 +72,19 @@ function annualPressCode(url) {
 }
 
 const homeStoreLinks = document.querySelectorAll("[data-home-store]");
+if (facebookProfileVisit && (homeStoreLinks.length || facebookProfileSeasonCode)) {
+  for (const link of document.querySelectorAll("main a[href]")) {
+    const url = new URL(link.href);
+    if (url.origin === location.origin && url.pathname.split("/").some(part => facebookProfileSeasonCodes.has(part))) {
+      url.searchParams.set("source", campaignSource);
+      link.href = url.href;
+    }
+    if (facebookProfileSeasonCode && url.origin === "https://apps.apple.com" && url.searchParams.has("ct")) {
+      url.searchParams.set("ct", facebookProfileSeasonCode);
+      link.href = url.href;
+    }
+  }
+}
 if (homeStoreLinks.length) {
   const browserLocale = new Intl.Locale(navigator.language || "en");
   const market = browserLocale.region?.toLowerCase();
@@ -118,7 +139,7 @@ if (demoDestination) {
   if (fromHome || fromDemoShare || fromPress || !campaignSource) {
     const browserLocale = new Intl.Locale(navigator.language || "en");
     const browserMarket = browserLocale.region?.toLowerCase();
-    if (fromHome || !Object.hasOwn(marketNames, market) || market === "ca-fr") {
+    if (campaignSource === "home" || !Object.hasOwn(marketNames, market) || market === "ca-fr") {
       market = Object.hasOwn(marketNames, browserMarket) ? browserMarket : "us";
       if (market === "ca") language = browserLocale.language === "fr" ? "fr-CA" : "en-CA";
     }
@@ -169,7 +190,7 @@ if (demoDestination) {
     }
     demoDestination.href = url.href;
   }
-  if (directoryCode || campaignSource === "share" || fromPress) {
+  if (directoryCode || campaignSource === "share" || facebookProfileVisit || fromPress) {
     returnURL?.searchParams.set("source", fromPress ? "press" : campaignSource);
   }
   if (fromDemoShare) returnURL?.searchParams.set("source", "share");
@@ -256,7 +277,7 @@ if (campaignStorefront && primaryStoreLink) {
     for (const link of previewStoreLinks) link.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
-      if (campaignSource !== "share" && !annualPressVisit &&
+      if (campaignSource !== "share" && !annualPressVisit && !facebookProfileSeasonCode &&
           !(facebookCampaignVisit && guideStoreLink.dataset.facebookCampaign)) {
         guideURL.searchParams.set("ct", guideStoreLink.dataset.guideStore);
       }
@@ -277,7 +298,8 @@ if (campaignStorefront && primaryStoreLink) {
       url.searchParams.set("market", market);
       if (market === "ca") url.searchParams.set("lang", region.language);
       else url.searchParams.delete("lang");
-      url.searchParams.set("source", directoryCode || campaignSource === "share" || annualPressVisit ? campaignSource : "year-story");
+      url.searchParams.set("source", directoryCode || campaignSource === "share" || facebookProfileVisit || annualPressVisit
+        ? campaignSource : "year-story");
       standaloneDemoLink.href = url.href;
     }
   };
