@@ -187,6 +187,7 @@ def alternate_links(campaign):
     languages.extend((info[0], info[0]) for info in LOCALES.values())
     if campaign == "new-year-new-stories":
         languages.append(("fr-DZ", "fr-DZ"))
+        languages.append(("en-SG", "en-SG"))
     return "\n".join(
         f'  <link rel="alternate" hreflang="{language}" href="{absolute_url(campaign, path)}">'
         for language, path in languages
@@ -283,6 +284,8 @@ def render_translation(campaign, anchor, sources, translations):
     )
     if campaign == "new-year-new-stories" and locale == "fr-FR":
         nav.append('<a lang="fr-DZ" href="../fr-dz/">Français (Algérie)</a>')
+    if campaign == "new-year-new-stories" and locale == "zh-Hans":
+        nav.insert(0, '<a lang="en-SG" href="../en-sg/" data-preserve-facebook-source>English (Singapore)</a>')
     group = SEASONAL_CAMPAIGNS if campaign in SEASONAL_CAMPAIGNS else EVERGREEN_CAMPAIGNS
     neighbors = []
     for other in group:
@@ -372,6 +375,7 @@ def main():
     original = SITEMAP_LOCALES.sub("", sitemap.read_text())
     urls = [absolute_url(campaign, info[0]) for campaign in CAMPAIGNS for info in LOCALES.values()]
     urls.append(absolute_url("new-year-new-stories", "fr-DZ"))
+    urls.append(absolute_url("new-year-new-stories", "en-SG"))
     block = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
     sitemap_xml = original.replace("</urlset>", f"  <!-- Campaign locales -->\n{block}\n  <!-- End campaign locales -->\n</urlset>")
     sitemap.write_text(sitemap_xml, encoding="utf-8")
