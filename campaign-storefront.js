@@ -6,7 +6,7 @@ const campaignSource = campaignQuery.get("source");
 const facebookProfileVisit = campaignSource === "facebook-page";
 const annualPressVisit = campaignSource === "press" && /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname);
 const localizedStoreLink = document.querySelector("[data-localized-store]");
-const previewStoreLink = document.querySelector("[data-preview-store]");
+const previewStoreLinks = document.querySelectorAll("[data-preview-store]");
 const standaloneDemoLink = document.querySelector("[data-standalone-demo]");
 const demoAnnualLink = document.querySelector("[data-demo-year-story]");
 const storefrontReviewLink = document.querySelector("[data-storefront-review]");
@@ -206,7 +206,7 @@ if (campaignStorefront && primaryStoreLink) {
 
   for (const link of document.querySelectorAll('main a[href^="https://apps.apple.com/"]')) {
     const url = new URL(link.href);
-    if (link === guideStoreLink || url.searchParams.has("action")) continue;
+    if (link === guideStoreLink || link.hasAttribute("data-preview-store") || url.searchParams.has("action")) continue;
     const market = url.pathname.split("/")[1];
     if (!Object.hasOwn(marketNames, market)) continue;
     const section = link.closest("section[lang][id]");
@@ -251,7 +251,7 @@ if (campaignStorefront && primaryStoreLink) {
     if (annualPressVisit) downloadURL.searchParams.set("ct", annualPressCode(downloadURL));
     const downloadHref = downloadURL.href;
     primaryStoreLink.href = downloadHref;
-    if (previewStoreLink) previewStoreLink.href = downloadHref;
+    for (const link of previewStoreLinks) link.href = downloadHref;
     if (guideStoreLink) {
       const guideURL = new URL(downloadHref);
       if (campaignSource !== "share" && !annualPressVisit &&
@@ -305,7 +305,9 @@ if (campaignStorefront && primaryStoreLink) {
     marketSelected = true;
     setDestination();
   });
-  window.addEventListener("hashchange", syncLanguageMarket);
+  window.addEventListener("hashchange", () => {
+    if (!marketSelected || getLinkedMarket()) syncLanguageMarket();
+  });
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
 
   getShareDestination = () => {
@@ -321,8 +323,8 @@ if (campaignStorefront && primaryStoreLink) {
   };
 }
 
-if (previewStoreLink && localizedStoreLink) {
-  previewStoreLink.href = localizedStoreLink.href;
+if (localizedStoreLink) {
+  for (const link of previewStoreLinks) link.href = localizedStoreLink.href;
 }
 
 const sharePanel = document.querySelector("[data-share-panel]");
