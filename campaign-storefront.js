@@ -149,6 +149,12 @@ if (demoDestination) {
     if (fromPress) {
       const campaignMarket = market === "ca" ? `ca_${storeLanguage === "fr-CA" ? "fr" : "en"}` : market;
       url.searchParams.set("ct", `et_press_demo_${campaignMarket}`);
+      const exerciseStore = document.querySelector("[data-press-exercise-store]");
+      if (exerciseStore) {
+        const exerciseURL = new URL(url);
+        exerciseURL.searchParams.set("ct", `et_press_exercise_${campaignMarket}`);
+        exerciseStore.href = exerciseURL.href;
+      }
     }
     demoDestination.href = url.href;
   }
