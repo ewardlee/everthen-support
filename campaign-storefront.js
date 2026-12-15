@@ -94,7 +94,8 @@ if (homeStoreLink) {
 // Facebook preview cards can drop the custom source but keep Facebook's click parameter.
 const facebookCampaignVisit = campaignSource === "facebook" || (campaignSource === null && campaignQuery.has("fbclid"));
 const referralCampaignAttribute = facebookCampaignVisit ? "data-facebook-campaign"
-  : campaignSource === "reddit-imadethis" ? "data-reddit-campaign" : null;
+  : campaignSource === document.querySelector("main[data-reddit-source]")?.dataset.redditSource
+    ? "data-reddit-campaign" : null;
 if (referralCampaignAttribute) {
   for (const link of document.querySelectorAll(`a[${referralCampaignAttribute}]`)) {
     const url = new URL(link.href);
