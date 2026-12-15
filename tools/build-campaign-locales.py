@@ -157,6 +157,31 @@ def absolute_url(campaign, locale=""):
     return f"{SITE}{campaign}/" + (f"{locale.lower()}/" if locale else "")
 
 
+BOOK_PREVIEW_ALT = {
+    "en": "A sample EverThen photo book open to its introduction on iPhone",
+    "zh": "iPhone 上的 EverThen 相片書範例，翻開至開場頁",
+    "zh-Hans": "iPhone 上的 EverThen 电子相册示例，翻开到开场页",
+    "ja": "iPhoneで開いたEverThenのフォトブックの見本。はじめのページを表示",
+    "ko": "iPhone에서 EverThen 포토북 예시의 첫 페이지를 펼친 모습",
+    "vi": "Sách ảnh mẫu EverThen mở ở trang giới thiệu trên iPhone",
+    "fr": "Un exemple de livre photo EverThen ouvert à la page d’introduction sur iPhone",
+    "de": "Ein EverThen-Beispielfotobuch, auf dem iPhone auf der Einleitungsseite geöffnet",
+    "es": "Un fotolibro de ejemplo de EverThen abierto en la página de introducción en un iPhone",
+    "it": "Un fotolibro di esempio di EverThen aperto alla pagina introduttiva su iPhone",
+    "pt": "Um álbum de fotos de exemplo do EverThen aberto na página de introdução no iPhone",
+}
+
+
+def seasonal_share_image(locale):
+    language = locale.split("-", 1)[0]
+    alt = BOOK_PREVIEW_ALT["zh-Hans" if locale == "zh-Hans" else language]
+    return f'''  <meta property="og:image" content="{SITE}press/06-Book.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1320">
+  <meta property="og:image:height" content="2868">
+  <meta property="og:image:alt" content="{escape(alt)}">'''
+
+
 def alternate_links(campaign):
     languages = [("en", ""), ("x-default", "")]
     languages.extend((info[0], info[0]) for info in LOCALES.values())
@@ -271,6 +296,11 @@ def render_translation(campaign, anchor, sources, translations):
     share_description = description
     if campaign in SEASONAL_SHARE_COPY:
         share_title, share_description = map(escape, SEASONAL_SHARE_COPY[campaign][locale])
+    if campaign in SEASONAL_CAMPAIGNS:
+        share_image = seasonal_share_image(locale)
+    else:
+        share_image = f'''  <meta property="og:image" content="{SITE}my-2026-story/everthen-app-icon.jpg">
+  <meta property="og:image:alt" content="EverThen">'''
     return f'''<!doctype html>
 <html lang="{locale}">
 <head>
@@ -286,8 +316,7 @@ def render_translation(campaign, anchor, sources, translations):
   <meta property="og:description" content="{share_description}">
   <meta property="og:url" content="{absolute_url(campaign, locale)}">
   <meta property="og:site_name" content="EverThen">
-  <meta property="og:image" content="{SITE}my-2026-story/everthen-app-icon.jpg">
-  <meta property="og:image:alt" content="EverThen">
+{share_image}
   <meta name="twitter:card" content="summary">
   <style>{css}</style>
 </head>
