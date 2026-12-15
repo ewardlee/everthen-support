@@ -185,6 +185,8 @@ def seasonal_share_image(locale):
 def alternate_links(campaign):
     languages = [("en", ""), ("x-default", "")]
     languages.extend((info[0], info[0]) for info in LOCALES.values())
+    if campaign == "christmas-memories":
+        languages.append(("en-GB", "en-GB"))
     if campaign == "new-year-new-stories":
         languages.append(("fr-DZ", "fr-DZ"))
         languages.append(("en-SG", "en-SG"))
@@ -374,6 +376,7 @@ def main():
     sitemap = ROOT / "sitemap.xml"
     original = SITEMAP_LOCALES.sub("", sitemap.read_text())
     urls = [absolute_url(campaign, info[0]) for campaign in CAMPAIGNS for info in LOCALES.values()]
+    urls.append(absolute_url("christmas-memories", "en-GB"))
     urls.append(absolute_url("new-year-new-stories", "fr-DZ"))
     urls.append(absolute_url("new-year-new-stories", "en-SG"))
     block = "\n".join(f"  <url><loc>{url}</loc></url>" for url in urls)
