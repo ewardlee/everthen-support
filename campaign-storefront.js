@@ -63,8 +63,8 @@ function annualPressCode(url) {
   return `et_2026_press_${market}`;
 }
 
-const homeStoreLink = document.querySelector("[data-home-store]");
-if (homeStoreLink) {
+const homeStoreLinks = document.querySelectorAll("[data-home-store]");
+if (homeStoreLinks.length) {
   const browserLocale = new Intl.Locale(navigator.language || "en");
   const market = browserLocale.region?.toLowerCase();
   const marketLocale = market === "ca" && browserLocale.language === "fr"
@@ -81,9 +81,11 @@ if (homeStoreLink) {
     }
   }
   if (facebookProfileVisit) {
-    const url = new URL(homeStoreLink.href);
-    url.searchParams.set("ct", "et_fb_profile_home");
-    homeStoreLink.href = url.href;
+    for (const link of homeStoreLinks) {
+      const url = new URL(link.href);
+      url.searchParams.set("ct", "et_fb_profile_home");
+      link.href = url.href;
+    }
     const demoLink = document.querySelector("[data-home-demo]");
     const demoURL = new URL(demoLink.href);
     demoURL.searchParams.set("source", campaignSource);

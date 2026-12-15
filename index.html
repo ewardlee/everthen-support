@@ -24,6 +24,10 @@
     .intro-preview img{display:block;width:min(180px,100%);height:auto;margin:auto}
     .intro-preview figcaption{font-size:14px;color:#6e6255;text-align:center;margin-top:6px}
     @media (min-width:620px){.intro{grid-template-columns:minmax(0,1fr) 195px}}
+    .purchase-details{display:grid;gap:16px;margin:0}
+    .purchase-details dt{font-weight:650}
+    .purchase-details dd{margin:4px 0 0}
+    @media (min-width:620px){.purchase-details{grid-template-columns:1fr 1fr;gap:24px}}
     .seasonal-links summary{cursor:pointer}
     .seasonal-links ul{list-style:none;margin:8px 0 0;padding:0}
     .seasonal-links li{display:flex;flex-wrap:wrap;column-gap:12px;border-bottom:1px solid #d5c5ab}
@@ -46,8 +50,20 @@
     <figcaption>Photo book preview in EverThen</figcaption>
   </figure>
 </header>
-<p><strong>Free preview.</strong> Try two templates and one soundtrack.</p>
-<p><strong>Lifetime Pro.</strong> One purchase unlocks more stories, all templates and soundtracks, and sharing and export as PDF photo books, 1080p films or comparison cards. No subscription.</p>
+<section id="lifetime-pro" aria-labelledby="purchase-title">
+  <h2 id="purchase-title">Free preview and Lifetime Pro</h2>
+  <dl class="purchase-details">
+    <div>
+      <dt>Free preview</dt>
+      <dd>Create one story with up to five photos. Preview the photo book and film in the app with two templates and one soundtrack.</dd>
+    </div>
+    <div>
+      <dt>Lifetime Pro · Pay once</dt>
+      <dd>Create more stories, use all templates and soundtracks, and import your own music. Export and share PDF photo books, 1080p films and comparison cards.</dd>
+    </div>
+  </dl>
+  <p>U.S. launch price on December 15, 2026: <strong>US$4.99</strong>. <a href="https://apps.apple.com/app/id6846756552?pt=129113461&amp;ct=et_everthen_web_lifetime" data-home-store>Check the current price in your App Store</a>.</p>
+</section>
 <p><a href="./christmas-memories/">Christmas Memories</a> · <a href="./my-2026-story/">My 2026 Story</a> · <a href="./new-year-new-stories/">New Year, New Stories</a> · <a href="./travel-memories/">Travel Memories</a> · <a href="./our-love-story/">Our Love Story</a> · <a href="./my-child-growing-up/">My Child Growing Up</a> · <a href="./press/">Press Kit</a></p>
 <nav class="seasonal-links" aria-label="Holiday and year-end stories by language">
 <details>
@@ -118,5 +134,5 @@
 <p><a href="https://theusefulmedia.com/apps/api/go/r/1240-200cb432" rel="noreferrer"><img src="https://theusefulmedia.com/apps/api/badge/r/1240-200cb432.svg" alt="In review on The Useful Apps" width="180" height="48" loading="lazy" referrerpolicy="no-referrer"></a></p>
 <p><small>EverThen · Chung Yin Lee</small></p>
 </footer></main>
-<script src="./campaign-storefront.js?v=facebook-profile"></script>
+<script src="./campaign-storefront.js?v=lifetime-details"></script>
 </html>
