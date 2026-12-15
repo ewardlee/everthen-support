@@ -164,7 +164,7 @@ if (demoDestination) {
   if (fromDemoShare) returnURL?.searchParams.set("source", "share");
   if (demoAnnualLink) demoAnnualLink.href = returnURL.href;
 }
-let getShareSection = () => null;
+let getShareDestination = () => ({});
 
 if (directoryCode || campaignSource === "share" || annualPressVisit) {
   for (const link of document.querySelectorAll("main nav a[lang], main section[lang][id] > h2 > a")) {
@@ -280,19 +280,36 @@ if (campaignStorefront && primaryStoreLink) {
     }
     if (marketLinks.has(market) && market !== "ca-fr") return market;
   };
+  const getLinkedMarket = () =>
+    [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
+  let marketSelected = false;
   const syncLanguageMarket = () => {
-    const linkedMarket = [...marketSections].find(([, section]) => "#" + section.id === location.hash)?.[0];
+    marketSelected = false;
+    const linkedMarket = getLinkedMarket();
     const browserMarket = browserLocale.region?.toLowerCase();
     const defaultMarket = browserMarket === "ca" ? defaultCanadianMarket : browserMarket;
     campaignStorefront.value = linkedMarket ?? getRequestedMarket() ?? (marketLinks.has(defaultMarket) ? defaultMarket : "us");
     setDestination();
   };
   syncLanguageMarket();
-  campaignStorefront.addEventListener("change", setDestination);
+  campaignStorefront.addEventListener("change", () => {
+    marketSelected = true;
+    setDestination();
+  });
   window.addEventListener("hashchange", syncLanguageMarket);
   campaignStorefront.closest("[data-storefront-control]").hidden = false;
 
-  getShareSection = () => marketSections.get(campaignStorefront.value);
+  getShareDestination = () => {
+    // Locale detection is only a default for this visitor, not a setting for recipients.
+    const linkedMarket = getLinkedMarket();
+    const anchor = linkedMarket ? undefined : document.getElementById(location.hash.slice(1))?.id;
+    if (marketSelected || linkedMarket || getRequestedMarket()) {
+      const market = campaignStorefront.value;
+      const section = anchor ? undefined : marketSections.get(market);
+      return { market, section, anchor };
+    }
+    return { anchor };
+  };
 }
 
 if (previewStoreLink && localizedStoreLink) {
@@ -313,8 +330,8 @@ if (sharePanel) {
   shareButton.addEventListener("click", async () => {
     const canonical = document.querySelector('link[rel="canonical"]');
     const shareURL = new URL(canonical.href);
-    const section = getShareSection();
-    const shareAnchor = section?.id ?? sharePanel.dataset.shareAnchor;
+    const { market, section, anchor } = getShareDestination();
+    const shareAnchor = section?.id ?? anchor ?? sharePanel.dataset.shareAnchor;
     if (shareAnchor) shareURL.hash = shareAnchor;
     shareURL.searchParams.set("source", demoAnnualLink ? "demo-share" : "share");
     if (demoAnnualLink) {
@@ -324,10 +341,10 @@ if (sharePanel) {
         if (value) shareURL.searchParams.set(name, value);
       }
     }
-    const region = regionalStorefronts.get(campaignStorefront?.value);
-    if (region) {
-      shareURL.searchParams.set("market", region.country);
-      if (region.country === "ca") shareURL.searchParams.set("lang", region.language);
+    if (market) {
+      const region = regionalStorefronts.get(market);
+      shareURL.searchParams.set("market", region?.country ?? market);
+      if (region?.country === "ca") shareURL.searchParams.set("lang", region.language);
     }
     const title = section?.querySelector("h2")?.textContent ?? document.querySelector("h1").textContent;
     manualLink.hidden = true;
