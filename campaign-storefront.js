@@ -3,6 +3,7 @@ const primaryStoreLink = document.querySelector(".intro .store-badge");
 const guideStoreLink = document.querySelector("[data-guide-store]");
 const campaignQuery = new URLSearchParams(location.search);
 const campaignSource = campaignQuery.get("source");
+const facebookProfileVisit = campaignSource === "facebook-page";
 const annualPressVisit = campaignSource === "press" && /(?:^|\/)my-2026-story(?:\/|$)/.test(location.pathname);
 const localizedStoreLink = document.querySelector("[data-localized-store]");
 const previewStoreLink = document.querySelector("[data-preview-store]");
@@ -79,6 +80,15 @@ if (homeStoreLink) {
       link.href = url.href;
     }
   }
+  if (facebookProfileVisit) {
+    const url = new URL(homeStoreLink.href);
+    url.searchParams.set("ct", "et_fb_profile_home");
+    homeStoreLink.href = url.href;
+    const demoLink = document.querySelector("[data-home-demo]");
+    const demoURL = new URL(demoLink.href);
+    demoURL.searchParams.set("source", campaignSource);
+    demoLink.href = demoURL.href;
+  }
 }
 
 // Facebook preview cards can drop the custom source but keep Facebook's click parameter.
@@ -94,7 +104,7 @@ const demoStore = document.querySelector("[data-demo-store]");
 const pressDemoStore = document.querySelector("[data-press-demo-store]");
 const demoDestination = demoStore ?? pressDemoStore;
 if (demoDestination) {
-  const fromHome = campaignSource === "home";
+  const fromHome = campaignSource === "home" || facebookProfileVisit;
   const fromDemoShare = campaignSource === "demo-share";
   const fromPress = Boolean(pressDemoStore) || campaignSource === "press";
   let market = campaignQuery.get("market");
@@ -129,7 +139,7 @@ if (demoDestination) {
     }
     if (fromHome) {
       url.searchParams.delete("mt");
-      url.searchParams.set("ct", "et_home_demo_web");
+      url.searchParams.set("ct", facebookProfileVisit ? "et_fb_profile_demo" : "et_home_demo_web");
     }
     if (fromDemoShare) {
       url.searchParams.delete("mt");
